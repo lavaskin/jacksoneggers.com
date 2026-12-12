@@ -2,10 +2,11 @@ import { Injectable, signal } from '@angular/core';
 
 export type RainMode = 'drizzle' | 'storm' | 'off';
 
+/** The pixel rain and CRT scanline settings, toggled from the navbar */
 @Injectable({
 	providedIn: 'root'
 })
-export class RainSettingsService {
+export class VisualEffectsService {
 	private readonly _prefersReducedMotion =
 		typeof window !== 'undefined' &&
 		window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -6,7 +6,7 @@ import { CONTACT } from '../../data/contact';
 import experiences from '../../data/experience.data';
 import { getExperience } from '../../data/lookup';
 import projects from '../../data/projects.data';
-import { SkillEnum } from '../../models/enums/skills.enum';
+import { KEY_SKILLS } from '../../data/skills';
 import Project from '../../models/project.model';
 import { formatRange, monthsBetween } from '../../utils/dates';
 
@@ -35,25 +35,15 @@ export class HomeComponent {
 		id: e.id,
 		place: e.place,
 		position: e.position,
-		dates: formatRange(e.start, e.end),
+		dates: formatRange(e),
 	}));
 
-	public readonly quickSkills: SkillEnum[] = [
-		SkillEnum.Angular,
-		SkillEnum.Dotnet,
-		SkillEnum.TypeScript,
-		SkillEnum.CSharp,
-		SkillEnum.SQL,
-		SkillEnum.Kubernetes,
-		SkillEnum.AWS,
-		SkillEnum.TailwindCSS,
-		SkillEnum.Firebase,
-		SkillEnum.Python,
-	];
+	public readonly keySkills = KEY_SKILLS;
+	public readonly projectCount = projects.length;
 
 	public readonly stats: StatTile[] = [
 		{
-			value: `${Math.floor(monthsBetween(firstJobStart, null) / 12)}+`,
+			value: `${Math.floor(monthsBetween({ start: firstJobStart, end: null }) / 12)}+`,
 			label: 'Years professional',
 			sub: jobs.map((e) => e.shortName).join(', '),
 			link: ['/experience'],
@@ -71,7 +61,7 @@ export class HomeComponent {
 			link: ['/projects', 'catholictv'],
 		},
 		{
-			value: String(projects.length),
+			value: String(this.projectCount),
 			label: 'Projects',
 			sub: 'At work and on my own',
 			link: ['/projects'],

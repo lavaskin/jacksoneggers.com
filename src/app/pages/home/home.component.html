@@ -15,7 +15,7 @@
 		<div class="section-head">
 			<h2 id="selected-work">Selected work</h2>
 			<a routerLink="/projects" class="btn">
-				<span>All {{ stats[3].value }} projects</span>
+				<span>All {{ projectCount }} projects</span>
 				<app-icon name="arrow-right" />
 			</a>
 		</div>
@@ -104,7 +104,7 @@
 			<div class="about-skills">
 				<p class="label">Browse projects by skill</p>
 				<div class="chip-list">
-					@for (skill of quickSkills; track skill) {
+					@for (skill of keySkills; track skill) {
 						<a [routerLink]="['/projects']" [queryParams]="{ skills: skill }" class="chip chip--lg">{{ skill }}</a>
 					}
 				</div>

@@ -6,7 +6,7 @@ import { LightboxComponent } from '../../components/lightbox/lightbox.component'
 import { ProjectComponent } from '../../components/project/project.component';
 import { CONTACT } from '../../data/contact';
 import experiences from '../../data/experience.data';
-import { findExperience } from '../../data/lookup';
+import { findExperience, getExperience } from '../../data/lookup';
 import projects from '../../data/projects.data';
 import { SKILL_CATEGORY_MAP, SkillCategory, SkillEnum } from '../../models/enums/skills.enum';
 import Experience, { ExperienceId } from '../../models/experience.model';
@@ -59,28 +59,15 @@ export class ProjectsComponent {
 		return this._matchingSearchAndSkills().filter((p) => exp === null || p.experience === exp);
 	});
 
-	public readonly experienceCounts = computed(() => {
-		const counts = new Map<ExperienceId, number>();
-		for (const p of this._matchingSearchAndSkills()) {
-			counts.set(p.experience, (counts.get(p.experience) ?? 0) + 1);
-		}
-		return counts;
-	});
+	public readonly experienceCounts = computed(() => tally(this._matchingSearchAndSkills().map((p) => p.experience)));
 
 	/** For each skill, how many projects there'd be with that skill added to the filters */
-	public readonly skillCounts = computed(() => {
-		const counts = new Map<SkillEnum, number>();
-		for (const p of this.filteredProjects()) {
-			for (const s of p.skills) {
-				counts.set(s, (counts.get(s) ?? 0) + 1);
-			}
-		}
-		return counts;
-	});
+	public readonly skillCounts = computed(() => tally(this.filteredProjects().flatMap((p) => p.skills)));
 
-	public readonly selectedExperienceObj = computed<Experience | null>(
-		() => this.experiences.find((e) => e.id === this.selectedExperience()) ?? null
-	);
+	public readonly selectedExperienceEntry = computed<Experience | null>(() => {
+		const id = this.selectedExperience();
+		return id ? getExperience(id) : null;
+	});
 
 	public readonly hasActiveFilters = computed(
 		() => this.selectedExperience() !== null || this.selectedSkills().size > 0 || this._query().length > 0
@@ -178,12 +165,7 @@ function matchesSkills(p: Project, skills: ReadonlySet<SkillEnum>): boolean {
 
 /** Skills used by at least one project, grouped by category, most-used first */
 function buildSkillGroups(all: Project[]): SkillGroup[] {
-	const usage = new Map<SkillEnum, number>();
-	for (const p of all) {
-		for (const s of p.skills) {
-			usage.set(s, (usage.get(s) ?? 0) + 1);
-		}
-	}
+	const usage = tally(all.flatMap((p) => p.skills));
 
 	const order: SkillCategory[] = ['Languages', 'Frameworks & UI', 'Backend & Tooling'];
 	return order.map((category) => ({
@@ -192,4 +174,13 @@ function buildSkillGroups(all: Project[]): SkillGroup[] {
 			.filter((s) => SKILL_CATEGORY_MAP[s] === category)
 			.sort((a, b) => (usage.get(b) ?? 0) - (usage.get(a) ?? 0) || a.localeCompare(b)),
 	}));
+}
+
+/** How many times each value comes up */
+function tally<T>(values: T[]): Map<T, number> {
+	const counts = new Map<T, number>();
+	for (const v of values) {
+		counts.set(v, (counts.get(v) ?? 0) + 1);
+	}
+	return counts;
 }

@@ -16,6 +16,6 @@ export class ExperienceItemComponent {
 	public readonly highlighted = input(false);
 
 	public readonly projects = computed(() => projectsFor(this.experience().id));
-	public readonly dates = computed(() => formatRange(this.experience().start, this.experience().end));
-	public readonly duration = computed(() => formatDuration(this.experience().start, this.experience().end));
+	public readonly dates = computed(() => formatRange(this.experience()));
+	public readonly duration = computed(() => formatDuration(this.experience()));
 }

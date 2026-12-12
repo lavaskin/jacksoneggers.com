@@ -4,7 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { PixelRainComponent } from './components/pixel-rain/pixel-rain.component';
 import { IconComponent } from './components/icon/icon.component';
-import { RainSettingsService } from './services/rain-settings.service';
+import { VisualEffectsService } from './services/visual-effects.service';
 import { CONTACT } from './data/contact';
 
 @Component({
@@ -14,7 +14,7 @@ import { CONTACT } from './data/contact';
 	imports: [RouterOutlet, NavbarComponent, PixelRainComponent, IconComponent],
 })
 export class AppComponent {
-	public readonly rainSettings = inject(RainSettingsService);
+	public readonly effects = inject(VisualEffectsService);
 	public readonly contact = CONTACT;
 	public readonly year = new Date().getFullYear();
 

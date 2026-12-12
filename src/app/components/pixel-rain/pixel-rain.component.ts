@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RainSettingsService } from '../../services/rain-settings.service';
+import { VisualEffectsService } from '../../services/visual-effects.service';
 
 interface Raindrop {
 	x: number;
@@ -98,7 +98,7 @@ function rgba([r, g, b]: [number, number, number], alpha: number): string {
 		<canvas
 			#rainCanvas
 			class="pixel-rain-canvas"
-			[class.hidden]="rainSettings.mode() === 'off'"
+			[class.hidden]="effects.mode() === 'off'"
 			aria-hidden="true">
 		</canvas>
 	`,
@@ -121,7 +121,7 @@ function rgba([r, g, b]: [number, number, number], alpha: number): string {
 export class PixelRainComponent {
 	private readonly _canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('rainCanvas');
 
-	public readonly rainSettings = inject(RainSettingsService);
+	public readonly effects = inject(VisualEffectsService);
 	private readonly _router = inject(Router);
 	private readonly _ready = signal(false);
 
@@ -195,7 +195,7 @@ export class PixelRainComponent {
 
 		effect(() => {
 			if (!this._ready()) return;
-			const off = this.rainSettings.mode() === 'off';
+			const off = this.effects.mode() === 'off';
 			untracked(() => (off ? this._stop() : this._start()));
 		});
 	}
@@ -251,7 +251,7 @@ export class PixelRainComponent {
 	}
 
 	private _targetDropCount(): number {
-		const mode = this.rainSettings.mode();
+		const mode = this.effects.mode();
 		if (mode === 'off') return 0;
 		const densityFactor = Math.min(1.5, Math.max(0.55, this._width / 1280));
 		const base = mode === 'storm' ? 145 : 72;
@@ -269,8 +269,8 @@ export class PixelRainComponent {
 	}
 
 	private _createDrop(randomY = false): Raindrop {
-		const storm = this.rainSettings.mode() === 'storm';
-		const windOn = this.rainSettings.wind();
+		const storm = this.effects.mode() === 'storm';
+		const windOn = this.effects.wind();
 		const speedBase = storm ? 540 : 340;
 		const vy = speedBase + Math.random() * (storm ? 260 : 170);
 		const vx = windOn ? (storm ? 115 + Math.random() * 55 : 28 + Math.random() * 22) : 0;
@@ -375,8 +375,8 @@ export class PixelRainComponent {
 	};
 
 	private _updatePhysics(dt: number): void {
-		const storm = this.rainSettings.mode() === 'storm';
-		const windOn = this.rainSettings.wind();
+		const storm = this.effects.mode() === 'storm';
+		const windOn = this.effects.wind();
 		const windVx = windOn ? (storm ? 130 : 34) : 0;
 
 		for (let i = 0; i < this._drops.length; i++) {
@@ -510,8 +510,8 @@ export class PixelRainComponent {
 		ctx.clearRect(0, 0, this._width, this._height);
 
 		const px = this._pixelSize;
-		const windOn = this.rainSettings.wind();
-		const storm = this.rainSettings.mode() === 'storm';
+		const windOn = this.effects.wind();
+		const storm = this.effects.mode() === 'storm';
 
 		// Draw falling pixel raindrops (clipped outside collider interiors so text stays 100% crisp)
 		for (let i = 0; i < this._drops.length; i++) {

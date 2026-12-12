@@ -24,8 +24,8 @@
 			<button
 				type="button"
 				class="btn btn--ghost btn--sm effects__rain"
-				[attr.aria-pressed]="rainSettings.mode() !== 'off'"
-				(click)="rainSettings.cycleMode()"
+				[attr.aria-pressed]="effects.mode() !== 'off'"
+				(click)="effects.cycleMode()"
 				[title]="'Pixel rain: ' + rainLabel() + ' (click to change)'">
 				<app-icon name="rain" />
 				<span class="effects__label">{{ rainLabel() }}</span>
@@ -35,9 +35,9 @@
 			<button
 				type="button"
 				class="btn btn--ghost btn--sm btn--icon"
-				[attr.aria-pressed]="rainSettings.wind() && rainSettings.mode() !== 'off'"
-				[disabled]="rainSettings.mode() === 'off'"
-				(click)="rainSettings.toggleWind()"
+				[attr.aria-pressed]="effects.wind() && effects.mode() !== 'off'"
+				[disabled]="effects.mode() === 'off'"
+				(click)="effects.toggleWind()"
 				title="Wind">
 				<app-icon name="wind" />
 				<span class="sr-only">Wind</span>
@@ -46,8 +46,8 @@
 			<button
 				type="button"
 				class="btn btn--ghost btn--sm btn--icon"
-				[attr.aria-pressed]="rainSettings.scanlines()"
-				(click)="rainSettings.toggleScanlines()"
+				[attr.aria-pressed]="effects.scanlines()"
+				(click)="effects.toggleScanlines()"
 				title="CRT scanlines">
 				<app-icon name="scanlines" />
 				<span class="sr-only">CRT scanlines</span>

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CONTACT } from '../../data/contact';
 import experiences from '../../data/experience.data';
+import { KEY_SKILLS } from '../../data/skills';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
@@ -12,5 +13,5 @@ import { IconComponent } from '../icon/icon.component';
 export class TitleCardComponent {
 	public readonly contact = CONTACT;
 	public readonly currentJob = experiences.find((e) => e.kind === 'job' && e.end === null);
-	public readonly stack = ['Angular', '.NET & C#', 'SQL', 'Python', 'Kubernetes'];
+	public readonly stack = KEY_SKILLS.slice(0, 6);
 }

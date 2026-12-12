@@ -1,6 +1,6 @@
 import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { RainSettingsService } from '../../services/rain-settings.service';
+import { VisualEffectsService } from '../../services/visual-effects.service';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
@@ -10,11 +10,11 @@ import { IconComponent } from '../icon/icon.component';
 	imports: [RouterLink, RouterLinkActive, IconComponent],
 })
 export class NavbarComponent {
-	public readonly rainSettings = inject(RainSettingsService);
+	public readonly effects = inject(VisualEffectsService);
 	public readonly scrolled = signal(false);
 
 	public readonly rainLabel = computed(() => {
-		const mode = this.rainSettings.mode();
+		const mode = this.effects.mode();
 		if (mode === 'storm') return 'Storm';
 		if (mode === 'drizzle') return 'Rain';
 		return 'Dry';

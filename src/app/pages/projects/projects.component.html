@@ -94,7 +94,7 @@
 			<div class="active-bar">
 				<div class="chip-list">
 					<span class="meta">Filtering by</span>
-					@if (selectedExperienceObj(); as exp) {
+					@if (selectedExperienceEntry(); as exp) {
 						<button type="button" class="chip chip--active" (click)="selectExperience(null)" [attr.aria-label]="'Remove filter: ' + exp.shortName">
 							<span>{{ exp.shortName }}</span>
 							<app-icon name="close" />
