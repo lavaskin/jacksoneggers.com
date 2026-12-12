@@ -1,16 +1,57 @@
-<nav [style.background-color]="color" [style.border-bottom]="border" (click)="scrollToTop()">
-	<ul>
-		<li><a routerLink="/home" routerLinkActive="active" tabindex="0">
-			<i class="fas fa-home"></i>
-			<span> home</span>
-		</a></li>
-		<li><a routerLink="/projects" routerLinkActive="active" tabindex="0">
-			<i class="fas fa-folder"></i>
-			<span> projects</span>
-		</a></li>
-		<li><a routerLink="/experience" routerLinkActive="active" tabindex="0">
-			<i class="fas fa-briefcase"></i> 
-			<span> experience</span>
-		</a></li>
-	</ul>
-</nav>
+<header class="nav-shell" [class.scrolled]="scrolled()">
+	<div class="nav-inner">
+		<a class="brand" routerLink="/" aria-label="Jackson Eggers, home">
+			<span class="brand__mark display" aria-hidden="true">JE</span>
+			<span class="brand__text display" aria-hidden="true">Jackson Eggers</span>
+		</a>
+
+		<nav class="nav-links" aria-label="Main">
+			<a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+				<app-icon name="terminal" />
+				<span>Home</span>
+			</a>
+			<a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">
+				<app-icon name="cubes" />
+				<span>Projects</span>
+			</a>
+			<a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page">
+				<app-icon name="briefcase" />
+				<span>Experience</span>
+			</a>
+		</nav>
+
+		<div class="effects" role="group" aria-label="Visual effects">
+			<button
+				type="button"
+				class="btn btn--ghost btn--sm effects__rain"
+				[attr.aria-pressed]="effects.mode() !== 'off'"
+				(click)="effects.cycleMode()"
+				[title]="'Pixel rain: ' + rainLabel() + ' (click to change)'">
+				<app-icon name="rain" />
+				<span class="effects__label">{{ rainLabel() }}</span>
+				<span class="sr-only">pixel rain, click to change</span>
+			</button>
+
+			<button
+				type="button"
+				class="btn btn--ghost btn--sm btn--icon"
+				[attr.aria-pressed]="effects.wind() && effects.mode() !== 'off'"
+				[disabled]="effects.mode() === 'off'"
+				(click)="effects.toggleWind()"
+				title="Wind">
+				<app-icon name="wind" />
+				<span class="sr-only">Wind</span>
+			</button>
+
+			<button
+				type="button"
+				class="btn btn--ghost btn--sm btn--icon"
+				[attr.aria-pressed]="effects.scanlines()"
+				(click)="effects.toggleScanlines()"
+				title="CRT scanlines">
+				<app-icon name="scanlines" />
+				<span class="sr-only">CRT scanlines</span>
+			</button>
+		</div>
+	</div>
+</header>

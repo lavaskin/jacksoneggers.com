@@ -1,33 +1,21 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import experiencesData from '../../data/experience.data';
 import { ExperienceItemComponent } from '../../components/experience-item/experience-item.component';
+import { IconComponent } from '../../components/icon/icon.component';
+import { CONTACT } from '../../data/contact';
+import experiences from '../../data/experience.data';
 
 @Component({
-    selector: 'app-experience-page',
-    templateUrl: './experience.component.html',
-    styleUrls: ['./experience.component.css'],
-    imports: [ExperienceItemComponent]
+	selector: 'app-experience-page',
+	templateUrl: './experience.component.html',
+	styleUrls: ['./experience.component.css'],
+	imports: [ExperienceItemComponent, IconComponent],
 })
-export class ExperienceComponent implements OnInit {
-	public experiences = experiencesData;
+export class ExperienceComponent {
+	public readonly experiences = experiences;
+	public readonly contact = CONTACT;
 
-	private eidSubscription: any;
-	public highlightedExperience?: number;
-
-	private _route = inject(ActivatedRoute);
-
-	ngOnInit(): void {
-		this.eidSubscription = this._route.paramMap.subscribe(params => {
-			const eid = params.get('id');
-			
-			if (eid === null || isNaN(parseInt(eid))) return;
-
-			this.highlightedExperience = parseInt(eid);
-		});
-	}
-
-	ngOnDestroy(): void {
-		this.eidSubscription.unsubscribe();
-	}
+	/** The entry linked to with /experience#id; the router scrolls to it */
+	public readonly highlighted = toSignal(inject(ActivatedRoute).fragment);
 }

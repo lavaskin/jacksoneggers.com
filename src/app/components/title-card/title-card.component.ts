@@ -1,41 +1,17 @@
-import { Component, OnInit } from '@angular/core';
-import Link from '../../models/link.model';
+import { Component } from '@angular/core';
+import { CONTACT } from '../../data/contact';
+import experiences from '../../data/experience.data';
+import { KEY_SKILLS } from '../../data/skills';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
-    selector: 'app-title-card',
-    templateUrl: './title-card.component.html',
-    styleUrls: ['./title-card.component.css'],
+	selector: 'app-title-card',
+	templateUrl: './title-card.component.html',
+	styleUrls: ['./title-card.component.css'],
+	imports: [IconComponent],
 })
 export class TitleCardComponent {
-	public links: Link[] = [
-		{
-			href: 'https://github.com/lavaskin',
-			title: 'github',
-			icon: 'fab fa-github'
-		},
-		{
-			href: 'https://linkedin.com/in/eggersja',
-			title: 'linkedin',
-			icon: 'fab fa-linkedin'
-		},
-		{
-			href: 'assets/resume.pdf',
-			title: 'resume',
-			icon: 'fas fa-file-pdf'
-		},
-		
-	];
-	
-	public contacts: Link[] = [
-		{
-			href: 'mailto:me@jacksoneggers.com',
-			title: 'email',
-			icon: 'fas fa-envelope'
-		},
-		{
-			href: 'tel:5412502958',
-			title: 'phone',
-			icon: 'fas fa-phone'
-		}
-	];
+	public readonly contact = CONTACT;
+	public readonly currentJob = experiences.find((e) => e.kind === 'job' && e.end === null);
+	public readonly stack = KEY_SKILLS.slice(0, 6);
 }

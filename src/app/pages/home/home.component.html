@@ -1,34 +1,114 @@
 <div class="page">
+	<app-title-card />
 
-	<app-title-card></app-title-card>
-
-	<section class="container info">
-		<h2>About Me</h2>
-
-		<p>
-			I started my programming passion in high school with a class in game development.
-			That interest led me to getting a Bachelor's in Applied Computer Science at <a href="https://oregonstate.edu" target="_blank" tabindex="0">Oregon State University</a> in 2021.
-			After graduating, I started working at a local company to grow my technical skills and learn more about the industry. You can see more about my experience <a routerLink="/experience" tabindex="0">here</a>.
-		</p>
-
-		<p>
-			I enjoy starting up personal projects in my free time relating to things that interest me or my friends, as well as 
-			learning new technologies and languages. I also enjoy playing video games, watching movies, and working on my cars.
-		</p>
+	<section class="stats-grid" aria-label="Highlights">
+		@for (s of stats; track s.label) {
+			<a class="stat-tile" [routerLink]="s.link" data-rain-collider>
+				<span class="stat-tile__value display">{{ s.value }}</span>
+				<span class="stat-tile__label">{{ s.label }}</span>
+				<span class="stat-tile__sub">{{ s.sub }} <app-icon name="arrow-right" /></span>
+			</a>
+		}
 	</section>
 
-	<!-- Most Recent Professional Experience -->
-	<section class="shoutout-box">
-		<app-experience-item [experience]="recentExperience" [extraLink]="'/experience/' + recentExperience.id"></app-experience-item>
+	<section class="home-section" aria-labelledby="selected-work">
+		<div class="section-head">
+			<h2 id="selected-work">Selected work</h2>
+			<a routerLink="/projects" class="btn">
+				<span>All {{ projectCount }} projects</span>
+				<app-icon name="arrow-right" />
+			</a>
+		</div>
 
-		<div class="tagline container"><i class="fas fa-clock"></i> Current Work</div>
+		<div class="grid-3">
+			@for (p of featuredProjects; track p.id) {
+				<article class="container container--interactive featured-card" data-rain-collider>
+					@if (p.images?.length) {
+						<div class="featured-card__cover">
+							<img [src]="p.images![0]" alt="" loading="lazy" decoding="async" />
+						</div>
+					}
+
+					<div class="featured-card__meta">
+						<span class="meta">{{ p.year }}</span>
+						<span class="meta">{{ experienceName(p) }}</span>
+					</div>
+
+					<h3 class="featured-card__title">
+						<a [routerLink]="['/projects', p.id]">{{ p.title }}</a>
+					</h3>
+
+					<p class="featured-card__tagline">{{ p.tagline }}</p>
+
+					<div class="chip-list">
+						@for (s of p.skills.slice(0, maxCardSkills); track s) {
+							<span class="chip">{{ s }}</span>
+						}
+						@if (p.skills.length > maxCardSkills) {
+							<span class="meta">+{{ p.skills.length - maxCardSkills }} more</span>
+						}
+					</div>
+				</article>
+			}
+		</div>
 	</section>
 
-	<!-- Featured Project -->
-	<section class="shoutout-box">
-		<app-project [project]="featuredProject" [extraLink]="'/projects/' + featuredProject.id"></app-project>
+	<section class="container" aria-labelledby="experience-heading" data-rain-collider>
+		<div class="panel-head">
+			<h2 id="experience-heading" class="label">Experience</h2>
+			<div class="btn-row">
+				<a [href]="contact.resume" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">
+					<app-icon name="pdf" />
+					<span>Resume</span>
+				</a>
+				<a routerLink="/experience" class="btn btn--sm">
+					<span>Full experience</span>
+					<app-icon name="arrow-right" />
+				</a>
+			</div>
+		</div>
 
-		<div class="tagline container"><i class="fas fa-star"></i> Featured Project</div>
+		<ul class="exp-list">
+			@for (e of experienceRows; track e.id) {
+				<li>
+					<a class="exp-row" routerLink="/experience" [fragment]="e.id">
+						<span class="exp-row__place">{{ e.place }}</span>
+						<span class="exp-row__position">{{ e.position }}</span>
+						<span class="exp-row__dates">{{ e.dates }}</span>
+					</a>
+				</li>
+			}
+		</ul>
 	</section>
 
+	<section class="container" aria-labelledby="about-heading" data-rain-collider>
+		<div class="panel-head">
+			<h2 id="about-heading" class="label">About me</h2>
+		</div>
+
+		<div class="about-grid">
+			<div class="about-prose">
+				<p>
+					I started programming in high school with a game development class, which sparked a fascination with
+					building interactive software from scratch. That led me to earn a B.S. in Applied Computer Science
+					at <a href="https://oregonstate.edu" target="_blank" rel="noopener">Oregon State University</a> in 2021.
+				</p>
+				<p>
+					Since graduating, I've shipped multi-platform TV apps, enterprise web platforms, defense simulation
+					tooling, and high-volume healthcare clearinghouse software, while continuing to build self-hosted
+					full-stack platforms, Discord bots, game plugins, and developer CLIs in my spare time. Outside of
+					code, I'm usually playing video games, watching movies, or wrenching on my cars.
+				</p>
+			</div>
+
+			<div class="about-skills">
+				<p class="label">Browse projects by skill</p>
+				<div class="chip-list">
+					@for (skill of keySkills; track skill) {
+						<a [routerLink]="['/projects']" [queryParams]="{ skills: skill }" class="chip chip--lg">{{ skill }}</a>
+					}
+				</div>
+			</div>
+		</div>
+	</section>
 </div>

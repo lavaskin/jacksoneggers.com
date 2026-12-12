@@ -1,0 +1,124 @@
+.filters {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.filters__row {
+	display: grid;
+	grid-template-columns: 150px 1fr;
+	gap: var(--space-3);
+	align-items: baseline;
+}
+
+.filters__label {
+	color: var(--color-text-muted);
+}
+
+.filters__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+}
+
+.search {
+	flex: 1 1 200px;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 0 var(--space-3);
+	min-height: 40px;
+	background: var(--color-bg);
+	border: 2px solid var(--color-border-strong);
+	color: var(--color-text-muted);
+}
+
+.search:focus-within {
+	border-color: var(--color-accent-bright);
+}
+
+.search input {
+	flex: 1;
+	width: 0;
+	min-width: 0;
+	align-self: stretch;
+	background: transparent;
+	border: none;
+	color: var(--color-text);
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+	outline: none;
+}
+
+.search input::placeholder {
+	color: var(--color-text-dim);
+}
+
+.search input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.search__clear {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	background: none;
+	border: none;
+	color: var(--color-text-muted);
+	cursor: pointer;
+}
+
+.search__clear:hover {
+	color: var(--color-accent-bright);
+}
+
+.skills-toggle__icon--open {
+	transform: rotate(180deg);
+}
+
+.skill-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding-top: var(--space-4);
+	border-top: 1px solid var(--color-border);
+}
+
+.skill-panel[hidden] {
+	display: none;
+}
+
+.active-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding-top: var(--space-4);
+	border-top: 1px solid var(--color-border);
+}
+
+.results-count {
+	margin-bottom: calc(-1 * var(--space-3));
+}
+
+.projects-grid {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-5);
+}
+
+@media screen and (max-width: 900px) {
+	.projects-grid {
+		grid-template-columns: 1fr;
+	}
+	.filters__row {
+		grid-template-columns: 1fr;
+		gap: var(--space-2);
+	}
+}

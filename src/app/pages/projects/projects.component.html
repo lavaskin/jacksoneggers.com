@@ -1,15 +1,157 @@
 <div class="page">
+	<header class="page-header">
+		<div class="page-header__title-row">
+			<h1>Projects</h1>
+			<a [href]="contact.github" target="_blank" rel="noopener" class="btn">
+				<app-icon name="github" />
+				<span>GitHub</span>
+				<app-icon name="external" />
+			</a>
+		</div>
+		<p class="page-header__subtitle">
+			Things I've built at work and on my own. Filter by where I built them or the skills they use, or search.
+		</p>
+	</header>
 
-	<h1>
-		<span>Projects</span>
-		<a href="https://github.com/lavaskin" target="_blank"><i class="fab fa-github"></i></a>
-	</h1>
+	<section class="container filters" data-rain-collider aria-label="Filter projects">
+		<div class="filters__row">
+			<span class="label filters__label" id="role-filter-label">Where</span>
+			<div class="chip-list" role="group" aria-labelledby="role-filter-label">
+				<button
+					type="button"
+					class="chip chip--lg"
+					[class.chip--active]="selectedExperience() === null"
+					[attr.aria-pressed]="selectedExperience() === null"
+					(click)="selectExperience(null)">
+					<span>All</span>
+					<span class="chip__count">{{ allCount() }}</span>
+				</button>
+				@for (exp of experiences; track exp.id) {
+					<button
+						type="button"
+						class="chip chip--lg"
+						[class.chip--active]="selectedExperience() === exp.id"
+						[class.chip--dim]="!experienceCounts().get(exp.id) && selectedExperience() !== exp.id"
+						[attr.aria-pressed]="selectedExperience() === exp.id"
+						(click)="selectExperience(exp.id)">
+						<span>{{ exp.shortName }}</span>
+						<span class="chip__count">{{ experienceCounts().get(exp.id) ?? 0 }}</span>
+					</button>
+				}
+			</div>
+		</div>
 
+		<div class="filters__toolbar">
+			<div class="search">
+				<app-icon name="search" />
+				<label for="project-search" class="sr-only">Search projects</label>
+				<input
+					id="project-search"
+					type="search"
+					[value]="searchQuery()"
+					(input)="onSearchInput($event)"
+					placeholder="Search projects, tech, keywords..." />
+				@if (searchQuery()) {
+					<button type="button" class="search__clear" (click)="clearSearch()" aria-label="Clear search">
+						<app-icon name="close" />
+					</button>
+				}
+			</div>
 
-	@for (p of projects; track p) {
-		<app-project
-			[project]="p"
-			[highlighted]="highlightedProject === p.id" />
+			<button
+				type="button"
+				class="btn btn--ghost"
+				[attr.aria-expanded]="showSkills()"
+				aria-controls="skill-panel"
+				(click)="showSkills.set(!showSkills())">
+				<app-icon name="chevron-down" class="skills-toggle__icon" [class.skills-toggle__icon--open]="showSkills()" />
+				<span>Skills{{ selectedSkills().size > 0 ? ' (' + selectedSkills().size + ')' : '' }}</span>
+			</button>
+		</div>
+
+		<div id="skill-panel" class="skill-panel" [hidden]="!showSkills()">
+			@for (group of skillGroups; track group.category) {
+				<div class="filters__row">
+					<span class="label filters__label">{{ group.category }}</span>
+					<div class="chip-list">
+						@for (skill of group.skills; track skill) {
+							<button
+								type="button"
+								class="chip"
+								[class.chip--active]="selectedSkills().has(skill)"
+								[class.chip--dim]="!skillCounts().get(skill) && !selectedSkills().has(skill)"
+								[attr.aria-pressed]="selectedSkills().has(skill)"
+								(click)="toggleSkill(skill)">
+								<span>{{ skill }}</span>
+								<span class="chip__count">{{ skillCounts().get(skill) ?? 0 }}</span>
+							</button>
+						}
+					</div>
+				</div>
+			}
+		</div>
+
+		@if (hasActiveFilters()) {
+			<div class="active-bar">
+				<div class="chip-list">
+					<span class="meta">Filtering by</span>
+					@if (selectedExperienceEntry(); as exp) {
+						<button type="button" class="chip chip--active" (click)="selectExperience(null)" [attr.aria-label]="'Remove filter: ' + exp.shortName">
+							<span>{{ exp.shortName }}</span>
+							<app-icon name="close" />
+						</button>
+					}
+					@for (skill of selectedSkills(); track skill) {
+						<button type="button" class="chip chip--active" (click)="toggleSkill(skill)" [attr.aria-label]="'Remove filter: ' + skill">
+							<span>{{ skill }}</span>
+							<app-icon name="close" />
+						</button>
+					}
+					@if (searchQuery().trim()) {
+						<button type="button" class="chip chip--active" (click)="clearSearch()" aria-label="Clear search">
+							<span>"{{ searchQuery().trim() }}"</span>
+							<app-icon name="close" />
+						</button>
+					}
+				</div>
+
+				<button type="button" class="btn btn--ghost btn--sm" (click)="clearAllFilters()">
+					<app-icon name="reset" />
+					<span>Clear filters</span>
+				</button>
+			</div>
+		}
+	</section>
+
+	<p class="meta results-count" aria-live="polite">
+		Showing {{ filteredProjects().length }} of {{ allProjects.length }} projects
+	</p>
+
+	@if (filteredProjects().length > 0) {
+		<section class="projects-grid" aria-label="Projects">
+			@for (p of filteredProjects(); track p.id) {
+				<app-project
+					[project]="p"
+					[activeSkills]="selectedSkills()"
+					(skillClick)="toggleSkill($event)"
+					(experienceClick)="selectExperience($event)"
+					(imageClick)="openImage(p, $event)" />
+			}
+		</section>
+	} @else {
+		<section class="container state-panel" data-rain-collider>
+			<h2>No projects match</h2>
+			<p class="meta">Nothing uses all of those filters together. Try removing one.</p>
+			<button type="button" class="btn btn--primary" (click)="clearAllFilters()">
+				<app-icon name="reset" />
+				<span>Clear filters</span>
+			</button>
+		</section>
 	}
 
+	<app-lightbox
+		[title]="lightboxProject()?.title ?? ''"
+		[images]="lightboxProject()?.images ?? []"
+		[(index)]="lightboxIndex"
+		[(open)]="lightboxOpen" />
 </div>

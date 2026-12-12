@@ -1,32 +1,33 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { VisualEffectsService } from '../../services/visual-effects.service';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
-    selector: 'app-navbar',
-    templateUrl: './navbar.component.html',
-    styleUrls: ['./navbar.component.css'],
-	imports: [
-		RouterModule
-	],
+	selector: 'app-navbar',
+	templateUrl: './navbar.component.html',
+	styleUrls: ['./navbar.component.css'],
+	imports: [RouterLink, RouterLinkActive, IconComponent],
 })
-export class NavbarComponent implements OnInit {
-	public color: string = 'transparent';
-	public border: string = 'none';
+export class NavbarComponent {
+	public readonly effects = inject(VisualEffectsService);
+	public readonly scrolled = signal(false);
 
-	ngOnInit(): void {
-		const navbar = document.getElementsByTagName('nav')[0];
+	public readonly rainLabel = computed(() => {
+		const mode = this.effects.mode();
+		if (mode === 'storm') return 'Storm';
+		if (mode === 'drizzle') return 'Rain';
+		return 'Dry';
+	});
 
-		// Hook up scroll listener to change navbar styling
-		window.addEventListener('scroll', () => {
-			if (window.scrollY > 10) {
-				navbar.classList.add('scrolled');
-			} else {
-				navbar.classList.remove('scrolled');
-			}
+	constructor() {
+		const destroyRef = inject(DestroyRef);
+
+		afterNextRender(() => {
+			const onScroll = () => this.scrolled.set(window.scrollY > 12);
+			window.addEventListener('scroll', onScroll, { passive: true });
+			onScroll();
+			destroyRef.onDestroy(() => window.removeEventListener('scroll', onScroll));
 		});
-	}
-
-	public scrollToTop(): void {
-		window.scrollTo({ top: 0 });
 	}
 }

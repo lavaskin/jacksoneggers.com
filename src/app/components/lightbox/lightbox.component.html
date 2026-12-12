@@ -1,0 +1,40 @@
+<dialog
+	#dialog
+	class="lightbox"
+	[attr.aria-label]="title() + ' screenshots'"
+	(close)="close()"
+	(click)="onDialogClick($event)"
+	(keydown.arrowright)="next()"
+	(keydown.arrowleft)="prev()">
+	<div class="lightbox__body">
+		<div class="lightbox__head">
+			<p class="lightbox__title">{{ title() }}</p>
+			<button type="button" class="btn btn--ghost btn--sm" (click)="close()">
+				<app-icon name="close" />
+				<span>Close</span>
+			</button>
+		</div>
+
+		@if (open() && images().length > 0) {
+			<img
+				class="lightbox__image"
+				[src]="images()[index()]"
+				[alt]="title() + ' screenshot ' + (index() + 1)"
+				(click)="next()" />
+		}
+
+		@if (images().length > 1) {
+			<div class="lightbox__controls">
+				<button type="button" class="btn" (click)="prev()">
+					<app-icon name="chevron-left" />
+					<span>Prev</span>
+				</button>
+				<span class="meta">{{ index() + 1 }} / {{ images().length }}</span>
+				<button type="button" class="btn" (click)="next()">
+					<span>Next</span>
+					<app-icon name="chevron-right" />
+				</button>
+			</div>
+		}
+	</div>
+</dialog>

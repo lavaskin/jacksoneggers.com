@@ -1,95 +1,166 @@
-.container {
-	position: relative;
+:host {
+	display: block;
+}
+
+.project-card {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: var(--space-4);
+	height: 100%;
 }
 
-.horz-list {
+.project-card:hover {
+	border-color: var(--color-accent);
+}
+
+.card-meta {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	padding-bottom: var(--space-3);
+	border-bottom: 1px solid var(--color-border);
 }
 
-.images {
-	flex-wrap: nowrap;
+.card-heading {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.card-heading h2 {
+	font-size: var(--text-lg);
+}
+
+.card-heading h2 a {
+	color: var(--color-text);
+}
+
+.card-heading h2 a:hover {
+	color: var(--color-accent-bright);
+}
+
+.card-tagline {
+	color: var(--color-text);
+	font-size: var(--text-sm);
+	line-height: 1.5;
+}
+
+.card-desc {
+	color: var(--color-text-muted);
+	font-size: var(--text-sm);
+	flex: 1;
+}
+
+.thumb-strip {
+	display: flex;
+	gap: var(--space-2);
 	overflow-x: auto;
+	padding-bottom: var(--space-2);
+	scrollbar-color: var(--color-accent-deep) var(--color-bg);
+	scrollbar-width: thin;
 }
 
-.images img {
-	height: 10rem;
-}
-.images img:hover {
-	cursor: pointer;
-}
-
-/* Remove scrollbar */
-.images::-webkit-scrollbar {
-	height: 0
+.thumb-btn {
+	flex: 0 0 auto;
+	background: var(--color-bg);
+	border: 2px solid var(--color-border-strong);
+	padding: 0;
+	cursor: zoom-in;
+	overflow: hidden;
+	transition: border-color var(--duration-fast) var(--ease-step);
 }
 
-.modal-body {
-	position: relative;
+.thumb-btn:hover {
+	border-color: var(--color-accent-bright);
 }
 
-.modal-body img {
-	width: 100%;
-	height: auto;
+.thumb-btn img {
+	height: 7rem;
+	width: auto;
 	object-fit: cover;
 }
 
-.modal-body button {
-	background: none;
-	border: none;
-	color: #fff;
-	text-shadow: 0 0 0.5rem #000;
-	font-size: 3rem;
-	position: absolute;
-	top: 50%;
-	transform: translateY(-50%);
-	transition: 0.1s ease-in-out;
-}
-.modal-body button:active {
-	transform: translateY(-50%) scale(0.9);
-}
-.modal-body button.right {
-	right: 1rem;
-}
-.modal-body button.left {
-	left: 1rem;
+.thumb-strip--single {
+	overflow: visible;
+	padding-bottom: 0;
 }
 
-.btn-wrapper {
-	margin-left: auto;
+.thumb-strip--single .thumb-btn {
+	width: 100%;
 }
 
-.highlight-point {
-	position: absolute;
-	top: 50%;
-	transform: translateY(-50%);
-	left: -2.3rem;
-	font-size: 2rem;
-	text-align: center;
-	color: var(--color-accent-other);
+.thumb-strip--single .thumb-btn img {
+	width: 100%;
+	height: 9rem;
+	object-fit: contain;
 }
 
-@media screen and (width <= 768px) {
-	.images img {
-		height: 7.5rem;
+.arch-preview {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: var(--space-2);
+	padding: var(--space-3);
+	background: var(--color-bg);
+	border: 1px dashed var(--color-border-strong);
+}
+
+.arch-node {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	padding: var(--space-2);
+	background: var(--color-surface-elevated);
+	border-left: 3px solid var(--color-accent);
+}
+
+.arch-node .label {
+	color: var(--color-text-muted);
+}
+
+.arch-node__tech {
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	color: var(--color-text);
+}
+
+.card-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding-top: var(--space-3);
+	border-top: 1px solid var(--color-border);
+	margin-top: auto;
+}
+
+.ext-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-4);
+}
+
+.ext-link {
+	font-family: var(--font-mono);
+	font-size: var(--text-xs);
+	color: var(--color-text-muted);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 32px;
+}
+
+.ext-link:hover {
+	color: var(--color-accent-bright);
+}
+
+@media screen and (max-width: 640px) {
+	.thumb-btn img {
+		height: 5.5rem;
 	}
-
-	/* Remove buttons on mobile */
-	.modal-body button.right {
-		display: none;
-	}
-	.modal-body button.left {
-		display: none;
-	}
-	
-	.highlight-point {
-		left: -0.35rem;
-		top: -0.3rem;
-		transform: rotate(45deg);
-		font-size: 1.7rem;
+	.thumb-strip--single .thumb-btn img {
+		height: 8rem;
 	}
 }

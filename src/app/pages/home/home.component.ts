@@ -1,46 +1,74 @@
-import { Component, OnInit } from '@angular/core';
-import experienceData from '../../data/experience.data';
-import projectsData from '../../data/projects.data';
-import { ExperienceIdEnum } from '../../models/enums/experience.enum';
-import { ProjectIdEnum } from '../../models/enums/projects.enum';
-import Experience from '../../models/experience.model';
-import Project from '../../models/project.model';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../components/icon/icon.component';
 import { TitleCardComponent } from '../../components/title-card/title-card.component';
-import { ProjectComponent } from '../../components/project/project.component';
-import { ExperienceItemComponent } from '../../components/experience-item/experience-item.component';
+import { CONTACT } from '../../data/contact';
+import experiences from '../../data/experience.data';
+import { getExperience } from '../../data/lookup';
+import projects from '../../data/projects.data';
+import { KEY_SKILLS } from '../../data/skills';
+import Project from '../../models/project.model';
+import { formatRange, monthsBetween } from '../../utils/dates';
+
+interface StatTile {
+	value: string;
+	label: string;
+	sub: string;
+	link: string[];
+}
+
+const jobs = experiences.filter((e) => e.kind === 'job');
+const firstJobStart = jobs.map((e) => e.start).sort()[0];
 
 @Component({
-    selector: 'app-home',
-    templateUrl: './home.component.html',
-    styleUrls: ['./home.component.css'],
-    imports: [TitleCardComponent, ProjectComponent, ExperienceItemComponent]
+	selector: 'app-home',
+	templateUrl: './home.component.html',
+	styleUrls: ['./home.component.css'],
+	imports: [TitleCardComponent, RouterLink, IconComponent],
 })
 export class HomeComponent {
-	public recentExperience: Experience = this.getFeaturedExperience(ExperienceIdEnum.OfficeAlly);
-	public featuredProject: Project = this.getFeaturedProject(ProjectIdEnum.ServiceCenter);
+	public readonly contact = CONTACT;
+	public readonly featuredProjects: Project[] = projects.filter((p) => p.featured);
+	public readonly maxCardSkills = 4;
 
-	ngAfterViewInit(): void {
-		const sectionsCollection = document.getElementsByTagName('section') as HTMLCollectionOf<HTMLElement>;
-		const sections = Array.from(sectionsCollection);
-		
-		function fadeInSections(sections: any, index: number) {
-			if (index >= sections.length) return;
-			
-			const section = sections[index];
-			section.classList.add('slide-fade-in');
-			
-			setTimeout(() => fadeInSections(sections, index + 1), 250);
-		}
-		  
-		fadeInSections(sections, 1);
-	}
+	public readonly experienceRows = experiences.map((e) => ({
+		id: e.id,
+		place: e.place,
+		position: e.position,
+		dates: formatRange(e),
+	}));
 
-	private getFeaturedProject(id: ProjectIdEnum): Project {
-		const project = projectsData.find(project => project.id === id);
-		return project ? project : projectsData[0];
-	}
-	private getFeaturedExperience(id: ExperienceIdEnum): Experience {
-		const experience = experienceData.find(experience => experience.id === id);
-		return experience ? experience : experienceData[0];
+	public readonly keySkills = KEY_SKILLS;
+	public readonly projectCount = projects.length;
+
+	public readonly stats: StatTile[] = [
+		{
+			value: `${Math.floor(monthsBetween({ start: firstJobStart, end: null }) / 12)}+`,
+			label: 'Years professional',
+			sub: jobs.map((e) => e.shortName).join(', '),
+			link: ['/experience'],
+		},
+		{
+			value: '80,000+',
+			label: 'Healthcare orgs',
+			sub: 'Use Service Center, which I build',
+			link: ['/projects', 'service-center'],
+		},
+		{
+			value: '1M+',
+			label: 'Monthly viewers',
+			sub: 'Watch on the CatholicTV apps I built',
+			link: ['/projects', 'catholictv'],
+		},
+		{
+			value: String(this.projectCount),
+			label: 'Projects',
+			sub: 'At work and on my own',
+			link: ['/projects'],
+		},
+	];
+
+	public experienceName(project: Project): string {
+		return getExperience(project.experience).shortName;
 	}
 }

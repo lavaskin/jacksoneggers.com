@@ -1,5 +1,26 @@
-<div class="app">
-	<app-navbar></app-navbar>
+<div
+	class="app"
+	[class.crt-scanlines]="effects.scanlinesChoice() !== false"
+	[class.crt-scanlines--auto]="effects.scanlinesChoice() === null">
+	<app-pixel-rain />
+	<app-navbar />
 
-	<router-outlet></router-outlet>
+	<main class="app-main">
+		<router-outlet />
+	</main>
+
+	<footer class="site-footer">
+		<div class="site-footer__inner" data-rain-collider>
+			<p class="site-footer__brand">
+				<span class="status-dot" aria-hidden="true"></span>
+				<span>© {{ year }} Jackson Eggers · {{ contact.location }}</span>
+			</p>
+			<nav class="site-footer__links" aria-label="Contact">
+				<a [href]="contact.github" target="_blank" rel="noopener"><app-icon name="github" /> GitHub</a>
+				<a [href]="contact.linkedin" target="_blank" rel="noopener"><app-icon name="linkedin" /> LinkedIn</a>
+				<a [href]="'mailto:' + contact.email"><app-icon name="email" /> Email</a>
+				<a [href]="contact.resume" target="_blank" rel="noopener"><app-icon name="pdf" /> Resume</a>
+			</nav>
+		</div>
+	</footer>
 </div>

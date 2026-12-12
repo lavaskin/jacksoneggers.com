@@ -1,31 +1,52 @@
-<section class="container head">
+<section class="container hero" data-rain-collider>
+	<picture class="hero__portrait">
+		<source media="(max-width: 900px)" srcset="assets/pictures/header_landscape.webp" />
+		<img src="assets/pictures/header_profile.webp" alt="Jackson Eggers" fetchpriority="high" />
+	</picture>
 
-	<img class="head__img__desktop" src="assets/pictures/header_profile.webp" alt="Header Image">
+	<div class="hero__content">
+		@if (currentJob; as job) {
+			<p class="hero__eyebrow">
+				<span class="status-dot" aria-hidden="true"></span>
+				<span>{{ job.position }} at {{ job.place }} · {{ contact.location }}</span>
+			</p>
+		}
 
-	<div class="head__right">
-		<div class="head__right__info">
-			<h1>Jackson Eggers</h1>
-			<img class="head__img__mobile" src="assets/pictures/header_landscape.webp" alt="Header Image">
-			<h2>Full-Stack Software Engineer</h2>
+		<h1 class="hero__name">
+			Jackson Eggers<span class="cursor" aria-hidden="true">_</span>
+		</h1>
 
-			<p><i class="fas fa-location-dot"></i> San Antonio, TX</p>
-		</div>
+		<p class="hero__role">Full-Stack Software Engineer</p>
 
-		<div class="head__right__links">
-			@for (l of links; track l) {
-				<a [href]="l.href" tabindex="0" target="_blank">@if (l.icon) {
-					<i [class]="l.icon"></i>
-				} {{ l.title }}</a>
+		<p class="hero__summary">
+			Building high-volume healthcare clearinghouse apps by day, and self-hosted Angular / .NET platforms,
+			FFXIV plugins, and FFmpeg developer tools by night.
+		</p>
+
+		<p class="hero__stack">
+			@for (s of stack; track s; let last = $last) {
+				<span>{{ s }}</span>
+				@if (!last) {
+					<span class="hero__stack-sep" aria-hidden="true">/</span>
+				}
 			}
-		</div>
+		</p>
 
-		<div class="head__right__contact">
-			@for (l of contacts; track l) {
-				<a [href]="l.href" tabindex="0">@if (l.icon) {
-					<i [class]="l.icon"></i>
-				} {{ l.title }}</a>
-			}
+		<div class="btn-row">
+			<a [href]="contact.resume" target="_blank" rel="noopener" class="btn btn--primary">
+				<app-icon name="pdf" />
+				<span>Resume</span>
+			</a>
+			<a [href]="'mailto:' + contact.email" class="btn">
+				<app-icon name="email" />
+				<span>Email me</span>
+			</a>
+			<a [href]="contact.github" target="_blank" rel="noopener" class="btn btn--icon" aria-label="GitHub" title="GitHub">
+				<app-icon name="github" />
+			</a>
+			<a [href]="contact.linkedin" target="_blank" rel="noopener" class="btn btn--icon" aria-label="LinkedIn" title="LinkedIn">
+				<app-icon name="linkedin" />
+			</a>
 		</div>
 	</div>
-
 </section>

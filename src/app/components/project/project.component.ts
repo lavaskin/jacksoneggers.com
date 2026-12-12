@@ -1,34 +1,24 @@
-import { Component, Input, OnInit } from '@angular/core';
-import Project from '../../models/project.model';
-import { ChipComponent } from '../chip/chip.component';
-import { ModalComponent } from '../modal/modal.component';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { getExperience } from '../../data/lookup';
+import { SkillEnum } from '../../models/enums/skills.enum';
+import { ExperienceId } from '../../models/experience.model';
+import Project from '../../models/project.model';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
-    selector: 'app-project',
-    templateUrl: './project.component.html',
-    styleUrls: ['./project.component.css'],
-    imports: [ChipComponent, ModalComponent, RouterLink]
+	selector: 'app-project',
+	templateUrl: './project.component.html',
+	styleUrls: ['./project.component.css'],
+	imports: [RouterLink, IconComponent],
 })
 export class ProjectComponent {
-	@Input() public project!: Project;
-	@Input() public highlighted: boolean = false;
-	@Input() public extraLink?: string;
+	public readonly project = input.required<Project>();
+	public readonly activeSkills = input<ReadonlySet<SkillEnum>>(new Set());
 
-	public showModal: boolean = false;
-	public modalImage: number = 0;
+	public readonly skillClick = output<SkillEnum>();
+	public readonly experienceClick = output<ExperienceId>();
+	public readonly imageClick = output<number>();
 
-	ngAfterViewInit(): void {
-		if (this.highlighted) {	
-			const element = document.getElementById(`p${this.project.id}`);
-			if (element) element.scrollIntoView();
-		}
-	}
-
-	public lastImage(): void {
-		this.modalImage = this.modalImage === 0 ? this.project.images!.length - 1 : this.modalImage - 1;
-	}
-	public nextImage(): void {
-		this.modalImage = this.modalImage === this.project.images!.length - 1 ? 0 : this.modalImage + 1;
-	}
+	public readonly experience = computed(() => getExperience(this.project().experience));
 }

@@ -1,90 +1,75 @@
-<div class="container" [id]="'p'+project.id" [class]="highlighted ? 'highlighted' : ''">
+<article class="container project-card" data-rain-collider>
+	<div class="card-meta">
+		<span class="meta">{{ project().year }} · {{ project().category }}</span>
+		<button
+			type="button"
+			class="chip"
+			(click)="experienceClick.emit(project().experience)"
+			[title]="'Show only ' + experience().shortName + ' projects'">
+			<app-icon name="briefcase" />
+			<span>{{ experience().shortName }}</span>
+		</button>
+	</div>
 
-	<h2>{{ project.title }}</h2>
-	<p>{{ project.description }}</p>
+	<div class="card-heading">
+		<h2><a [routerLink]="['/projects', project().id]">{{ project().title }}</a></h2>
+		<p class="card-tagline">{{ project().tagline }}</p>
+	</div>
 
-	<!-- Links -->
-	@if (project.links) {
-		<div class="horz-list">
-			@for (l of project.links; track l) {
-				<a [href]="l.href" target="_blank" tabindex="0">
+	<p class="card-desc">{{ project().description }}</p>
+
+	@if (project().images?.length) {
+		<div class="thumb-strip" [class.thumb-strip--single]="project().images!.length === 1">
+			@for (img of project().images!; track img; let idx = $index) {
+				<button
+					type="button"
+					class="thumb-btn"
+					(click)="imageClick.emit(idx)"
+					[attr.aria-label]="'View ' + project().title + ' screenshot ' + (idx + 1)">
+					<img [src]="img" alt="" loading="lazy" decoding="async" />
+				</button>
+			}
+		</div>
+	} @else if (project().architecture?.length) {
+		<div class="arch-preview" aria-label="Architecture">
+			@for (node of project().architecture!; track node.layer) {
+				<div class="arch-node">
+					<span class="label">{{ node.layer }}</span>
+					<span class="arch-node__tech">{{ node.tech }}</span>
+				</div>
+			}
+		</div>
+	}
+
+	<div class="chip-list">
+		@for (s of project().skills; track s) {
+			<button
+				type="button"
+				class="chip"
+				[class.chip--active]="activeSkills().has(s)"
+				(click)="skillClick.emit(s)"
+				[attr.aria-pressed]="activeSkills().has(s)"
+				[title]="'Filter by ' + s">
+				{{ s }}
+			</button>
+		}
+	</div>
+
+	<div class="card-footer">
+		<div class="ext-links">
+			@for (l of project().links ?? []; track l.href) {
+				<a [href]="l.href" target="_blank" rel="noopener" class="ext-link">
 					@if (l.icon) {
-						<i [class]="l.icon"></i>
+						<app-icon [name]="l.icon" />
 					}
 					<span>{{ l.title }}</span>
 				</a>
 			}
 		</div>
-	}
 
-	<!-- Skill Chips -->
-	<div class="horz-list">
-		@for (s of project.skills; track s) {
-			<app-chip
-				[color]="highlighted ? 'var(--color-accent-other)' : 'var(--color-accent)'"
-				[text]="s"></app-chip>
-		}
-	</div>
-
-	<!-- Images List -->
-	<div class="horz-list images">
-		@for (i of project.images; track i; let idx = $index) {
-			<img
-				[src]="i" [alt]="project.title"
-				(click)="modalImage = idx; showModal = true"
-				tabindex="0" />
-		}
-	</div>
-
-	<!-- Relevant Experience Button -->
-	@if (!extraLink && project.relevantExperience !== undefined) {
-		<a
-			[routerLink]="'/experience/' + project.relevantExperience"
-			class="btn-wrapper">
-			<button class="btn">
-				<span>relevant experience</span>
-				<i class="fas fa-angle-right"></i>
-			</button>
+		<a [routerLink]="['/projects', project().id]" class="btn">
+			<span>View project</span>
+			<app-icon name="arrow-right" />
 		</a>
-	}
-
-	<!-- Goto projects button -->
-	@if (extraLink) {
-		<a [routerLink]="extraLink" class="btn-wrapper">
-			<button class="btn">
-				<span>see more</span>
-				<i class="fas fa-angle-right"></i>
-			</button>
-		</a>
-	}
-
-	<!-- Highlighted Arrow-->
-	@if (highlighted) {
-		<i class="highlight-point fas fa-right-long"></i>
-	}
-
-</div>
-
-<!-- Image Popup Modal -->
-@if (project.images) {
-	<app-modal [title]="project.title" [(show)]="showModal">
-		<div class="modal-body">
-			<img [src]="project.images[modalImage]"
-				[alt]="project.title"
-				(click)="nextImage()"
-				tabindex="0" />
-			<!-- Action Buttons -->
-			@if (project.images.length > 1) {
-				<button class="left" (click)="lastImage()">
-					<i class="fas fa-left"></i>
-				</button>
-			}
-			@if (project.images.length > 1) {
-				<button class="right" (click)="nextImage()">
-					<i class="fas fa-right"></i>
-				</button>
-			}
-		</div>
-	</app-modal>
-}
-	
+	</div>
+</article>
