@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, HostListener } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import projectsData from '../../data/projects.data';
@@ -6,13 +6,13 @@ import experiencesData from '../../data/experience.data';
 import Project from '../../models/project.model';
 import Experience from '../../models/experience.model';
 import { ChipComponent } from '../../components/chip/chip.component';
-import { ModalComponent } from '../../components/modal/modal.component';
+import { LightboxComponent } from '../../components/lightbox/lightbox.component';
 
 @Component({
 	selector: 'app-project-detail',
 	templateUrl: './project-detail.component.html',
 	styleUrls: ['./project-detail.component.css'],
-	imports: [RouterLink, ChipComponent, ModalComponent],
+	imports: [RouterLink, ChipComponent, LightboxComponent],
 })
 export class ProjectDetailComponent {
 	private readonly _route = inject(ActivatedRoute);
@@ -77,27 +77,5 @@ export class ProjectDetailComponent {
 			this.activeImage.set(0);
 			this.showModal.set(false);
 		});
-	}
-
-	@HostListener('window:keydown', ['$event'])
-	public onKeydown(event: KeyboardEvent): void {
-		if (!this.showModal()) return;
-		if (event.key === 'ArrowRight') {
-			this.nextImage();
-		} else if (event.key === 'ArrowLeft') {
-			this.prevImage();
-		}
-	}
-
-	public prevImage(): void {
-		const imgs = this.project()?.images ?? [];
-		if (imgs.length <= 1) return;
-		this.activeImage.update((i) => (i === 0 ? imgs.length - 1 : i - 1));
-	}
-
-	public nextImage(): void {
-		const imgs = this.project()?.images ?? [];
-		if (imgs.length <= 1) return;
-		this.activeImage.update((i) => (i === imgs.length - 1 ? 0 : i + 1));
 	}
 }

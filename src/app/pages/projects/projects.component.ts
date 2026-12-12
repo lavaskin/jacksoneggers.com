@@ -67,6 +67,9 @@ export class ProjectsComponent {
 		});
 	});
 
+	/** Count of all roles matching current skill + search filters (for the ALL ROLES node) */
+	public readonly allRolesCount = computed(() => this._projectsMatchingSkillsAndSearch().length);
+
 	/** Final visible projects list */
 	public readonly filteredProjects = computed(() => {
 		const exp = this.selectedExperience();

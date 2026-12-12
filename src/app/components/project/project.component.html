@@ -1,6 +1,5 @@
 <article
 	class="container project-card"
-	[class.project-card--compact]="compact()"
 	[class.highlighted]="highlighted()"
 	[id]="'p' + project().id"
 	data-rain-collider>
@@ -8,8 +7,8 @@
 	<!-- Top Telemetry Strip -->
 	<div class="card-meta">
 		<div class="card-meta__left">
-			<span class="meta-year">{{ project().year }}</span>
-			<span class="meta-category">{{ project().category }}</span>
+			<span class="mono-meta">{{ project().year }}</span>
+			<span class="meta-label meta-category">{{ project().category }}</span>
 		</div>
 
 		@if (project().relevantExperience !== undefined) {
@@ -18,7 +17,7 @@
 				class="exp-badge"
 				(click)="onExperienceTap()"
 				[title]="'Filter projects by ' + getExperienceName()">
-				<i class="fas fa-link" aria-hidden="true"></i>
+				<i class="fas fa-briefcase" aria-hidden="true"></i>
 				<span>{{ getExperienceName() }}</span>
 			</button>
 		}
@@ -36,7 +35,7 @@
 
 	<!-- Visual Media: Screenshot Strip OR Architecture Layers -->
 	@if (project().images && project().images!.length > 0) {
-		<div class="thumb-strip">
+		<div class="thumb-strip" [class.thumb-strip--single]="project().images!.length === 1">
 			@for (img of project().images!; track img; let idx = $index) {
 				<button
 					type="button"
@@ -51,7 +50,7 @@
 		<div class="arch-preview" aria-label="System architecture">
 			@for (node of project().architecture!; track node.layer) {
 				<div class="arch-node">
-					<span class="arch-node__layer">{{ node.layer }}</span>
+					<span class="meta-label arch-node__layer">{{ node.layer }}</span>
 					<span class="arch-node__tech">{{ node.tech }}</span>
 				</div>
 			}
@@ -85,35 +84,19 @@
 			}
 		</div>
 
-		<a [routerLink]="['/projects', project().slug]" class="btn btn--primary dossier-btn">
-			<span>DETAILS</span>
+		<a [routerLink]="['/projects', project().slug]" class="btn">
+			<span>OPEN DOSSIER</span>
 			<i class="fas fa-arrow-right" aria-hidden="true"></i>
 		</a>
 	</div>
 </article>
 
-<!-- Image Lightbox Modal -->
-@if (project().images && project().images!.length > 0) {
-	<app-modal [title]="project().title" [show]="showModal()" (showChange)="showModal.set($event)">
-		<div class="modal-viewer">
-			<img
-				[src]="project().images![modalImage()]"
-				[alt]="project().title + ' screenshot'"
-				(click)="nextImage()" />
-
-			@if (project().images!.length > 1) {
-				<div class="modal-controls">
-					<button type="button" class="btn" (click)="lastImage()" aria-label="Previous image">
-						<i class="fas fa-chevron-left" aria-hidden="true"></i>
-						<span>PREV</span>
-					</button>
-					<span class="mono-meta">{{ modalImage() + 1 }} / {{ project().images!.length }}</span>
-					<button type="button" class="btn" (click)="nextImage()" aria-label="Next image">
-						<span>NEXT</span>
-						<i class="fas fa-chevron-right" aria-hidden="true"></i>
-					</button>
-				</div>
-			}
-		</div>
-	</app-modal>
-}
+<!-- Shared Image Lightbox Modal -->
+<app-lightbox
+	[title]="project().title"
+	[images]="project().images ?? []"
+	[activeIndex]="modalImage()"
+	(activeIndexChange)="modalImage.set($event)"
+	[show]="showModal()"
+	(showChange)="showModal.set($event)">
+</app-lightbox>

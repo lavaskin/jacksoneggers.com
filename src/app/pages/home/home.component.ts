@@ -41,10 +41,10 @@ export class HomeComponent {
 		SkillEnum.CSharp,
 		SkillEnum.SQL,
 		SkillEnum.Kubernetes,
+		SkillEnum.AWS,
 		SkillEnum.TailwindCSS,
 		SkillEnum.Firebase,
 		SkillEnum.Python,
-		SkillEnum.FFmpeg,
 	];
 
 	public readonly stats: StatTile[] = [

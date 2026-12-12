@@ -66,7 +66,7 @@ interface ColliderRect {
 			width: 100vw;
 			height: 100dvh;
 			pointer-events: none;
-			z-index: 45;
+			z-index: -1;
 			image-rendering: pixelated;
 			image-rendering: crisp-edges;
 		}

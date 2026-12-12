@@ -63,7 +63,7 @@
 			<section class="container gallery-panel" data-rain-collider>
 				<div class="panel-head">
 					<span class="pixel-tag"><i class="fas fa-image" aria-hidden="true"></i> SCREENSHOTS</span>
-					<span class="mono-meta">{{ activeImage() + 1 }} / {{ p.images.length }} — CLICK TO EXPAND</span>
+					<span class="mono-meta">{{ activeImage() + 1 }} / {{ p.images.length }} // CLICK TO EXPAND</span>
 				</div>
 
 				<div class="gallery-stage">
@@ -83,7 +83,8 @@
 								type="button"
 								class="thumb"
 								[class.thumb--active]="activeImage() === idx"
-								(click)="activeImage.set(idx)">
+								(click)="activeImage.set(idx)"
+								[attr.aria-label]="'Show screenshot ' + (idx + 1)">
 								<img [src]="img" [alt]="p.title + ' thumbnail ' + (idx + 1)" />
 							</button>
 						}
@@ -131,7 +132,7 @@
 							@for (node of p.architecture; track node.layer; let last = $last) {
 								<div class="arch-box">
 									<div class="arch-box__top">
-										<span class="arch-box__layer">{{ node.layer }}</span>
+										<span class="meta-label">{{ node.layer }}</span>
 										<span class="arch-box__tech">{{ node.tech }}</span>
 									</div>
 									<p class="arch-box__detail">{{ node.detail }}</p>
@@ -148,7 +149,7 @@
 
 				<section class="container skills-panel" data-rain-collider>
 					<div class="panel-head">
-						<span class="pixel-tag"><i class="fas fa-code" aria-hidden="true"></i> TECH_STACK</span>
+						<span class="pixel-tag"><i class="fas fa-code" aria-hidden="true"></i> TECH STACK</span>
 					</div>
 					<p class="mono-meta skills-hint">Click any technology to filter projects using it:</p>
 					<div class="skills-wrap">
@@ -166,7 +167,7 @@
 		@if (relatedProjects().length > 0) {
 			<section class="related-section">
 				<div class="related-head">
-					<span class="pixel-tag"><i class="fas fa-diagram-next" aria-hidden="true"></i> RELATED_BUILDS</span>
+					<span class="pixel-tag"><i class="fas fa-diagram-next" aria-hidden="true"></i> RELATED BUILDS</span>
 					<h2>Connected Projects</h2>
 				</div>
 
@@ -176,37 +177,25 @@
 							<span class="mono-meta">{{ rel.year }} // {{ rel.category }}</span>
 							<h3>{{ rel.title }}</h3>
 							<p>{{ rel.tagline }}</p>
-							<span class="related-card__cta">OPEN DOSSIER <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							<span class="meta-label related-card__cta">OPEN DOSSIER <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
 						</a>
 					}
 				</div>
 			</section>
 		}
 
-		<!-- Lightbox Modal -->
-		@if (p.images && p.images.length > 0) {
-			<app-modal [title]="p.title" [show]="showModal()" (showChange)="showModal.set($event)">
-				<div class="lightbox">
-					<img [src]="p.images[activeImage()]" [alt]="p.title + ' full view'" (click)="nextImage()" />
-					@if (p.images.length > 1) {
-						<div class="lightbox-controls">
-							<button type="button" class="btn" (click)="prevImage()">
-								<i class="fas fa-chevron-left" aria-hidden="true"></i>
-								<span>PREV</span>
-							</button>
-							<span class="mono-meta">{{ activeImage() + 1 }} / {{ p.images.length }}</span>
-							<button type="button" class="btn" (click)="nextImage()">
-								<span>NEXT</span>
-								<i class="fas fa-chevron-right" aria-hidden="true"></i>
-							</button>
-						</div>
-					}
-				</div>
-			</app-modal>
-		}
+		<!-- Shared Lightbox Modal -->
+		<app-lightbox
+			[title]="p.title"
+			[images]="p.images ?? []"
+			[activeIndex]="activeImage()"
+			(activeIndexChange)="activeImage.set($event)"
+			[show]="showModal()"
+			(showChange)="showModal.set($event)">
+		</app-lightbox>
 	} @else {
-		<section class="container not-found" data-rain-collider>
-			<span class="pixel-tag">ERROR 404</span>
+		<section class="container state-panel" data-rain-collider>
+			<span class="pixel-tag"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> ERROR 404</span>
 			<h1>PROJECT NOT FOUND</h1>
 			<p class="mono-meta">That project dossier doesn't exist in the archive.</p>
 			<a routerLink="/projects" class="btn btn--primary">

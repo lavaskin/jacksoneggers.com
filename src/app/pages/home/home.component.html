@@ -1,7 +1,7 @@
 <div class="page">
 	<app-title-card></app-title-card>
 
-	<!-- Interactive Pixel Telemetry Bar (4 separate rain colliders!) -->
+	<!-- Interactive Pixel Telemetry Bar (4 separate rain colliders) -->
 	<section class="stats-grid" aria-label="Portfolio highlights">
 		@for (s of stats; track s.label) {
 			<a
@@ -18,8 +18,8 @@
 
 	<!-- About & Interactive Skill Jumpers -->
 	<section class="container about-panel" data-rain-collider>
-		<div class="section-head">
-			<span class="pixel-tag"><i class="fas fa-user-astronaut" aria-hidden="true"></i> ABOUT_ME</span>
+		<div class="panel-head">
+			<span class="pixel-tag"><i class="fas fa-user-astronaut" aria-hidden="true"></i> ABOUT ME</span>
 			<span class="mono-meta">OSU '21 // B.S. APPLIED CS (AI TRACK)</span>
 		</div>
 
@@ -39,7 +39,7 @@
 			</div>
 
 			<div class="about-skills">
-				<p class="about-skills__label">JUMP TO PROJECTS BY SKILL:</p>
+				<p class="meta-label">Jump to projects by skill</p>
 				<div class="about-skills__list">
 					@for (skill of quickSkills; track skill) {
 						<a [routerLink]="['/projects']" [queryParams]="{ skills: skill }" class="skill-link">
@@ -53,9 +53,9 @@
 
 	<!-- Current Role Spotlight -->
 	<section class="container current-role" data-rain-collider>
-		<div class="section-head">
-			<span class="pixel-tag"><i class="fas fa-clock" aria-hidden="true"></i> CURRENT_ROLE</span>
-			<span class="mono-meta">{{ recentExperience.start }} — {{ recentExperience.end }}</span>
+		<div class="panel-head">
+			<span class="pixel-tag"><i class="fas fa-briefcase" aria-hidden="true"></i> CURRENT ROLE</span>
+			<span class="mono-meta">{{ recentExperience.start }} – {{ recentExperience.end }}</span>
 		</div>
 
 		<div class="current-role__body">
@@ -87,7 +87,7 @@
 	<section class="featured-section">
 		<div class="featured-header">
 			<div>
-				<span class="pixel-tag"><i class="fas fa-star" aria-hidden="true"></i> FEATURED_BUILDS</span>
+				<span class="pixel-tag"><i class="fas fa-star" aria-hidden="true"></i> FEATURED BUILDS</span>
 				<h2>Selected Work</h2>
 			</div>
 			<a routerLink="/projects" class="btn btn--primary">
@@ -101,7 +101,16 @@
 				<article class="container featured-card" data-rain-collider>
 					<div class="featured-card__meta">
 						<span class="mono-meta">{{ p.year }}</span>
-						<span class="featured-card__exp">{{ getExperienceName(p.relevantExperience) }}</span>
+						@if (p.relevantExperience !== undefined) {
+							<a
+								[routerLink]="['/projects']"
+								[queryParams]="{ exp: p.relevantExperience }"
+								class="exp-badge"
+								[title]="'Filter projects by ' + getExperienceName(p.relevantExperience)">
+								<i class="fas fa-briefcase" aria-hidden="true"></i>
+								<span>{{ getExperienceName(p.relevantExperience) }}</span>
+							</a>
+						}
 					</div>
 
 					<h3 class="featured-card__title">

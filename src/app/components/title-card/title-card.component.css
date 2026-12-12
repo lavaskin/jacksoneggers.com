@@ -1,32 +1,32 @@
 .hero {
 	display: grid;
 	grid-template-columns: 270px 1fr;
-	gap: 2rem;
+	gap: var(--space-6);
 	align-items: center;
-	padding: 1.75rem;
+	padding: var(--space-5);
 	background:
-		linear-gradient(135deg, rgba(230, 46, 61, 0.08) 0%, transparent 45%),
+		linear-gradient(135deg, var(--color-accent-tint) 0%, transparent 45%),
 		var(--color-surface);
 }
 
 .hero__portrait-wrap {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: var(--space-2);
 }
 
 .portrait-frame {
 	position: relative;
 	border: 3px solid var(--color-accent);
-	box-shadow: 5px 5px 0px #000000;
+	box-shadow: var(--shadow-pixel);
 	overflow: hidden;
-	background: #0b090a;
+	background: var(--color-bg);
 }
 
 .portrait-img {
 	width: 100%;
 	object-fit: cover;
-	transition: filter 0.2s steps(3);
+	transition: filter var(--duration-panel) steps(3);
 }
 
 .portrait-img--desktop {
@@ -47,16 +47,16 @@
 	inset: 0;
 	pointer-events: none;
 	opacity: 0;
-	transition: opacity 0.15s steps(2);
+	transition: opacity var(--duration-panel) var(--ease-step);
 	background:
 		repeating-linear-gradient(
 			to bottom,
 			transparent 0px,
 			transparent 2px,
-			rgba(11, 9, 10, 0.28) 2px,
-			rgba(11, 9, 10, 0.28) 4px
+			var(--color-scrim-portrait) 2px,
+			var(--color-scrim-portrait) 4px
 		),
-		linear-gradient(180deg, rgba(230, 46, 61, 0.14) 0%, rgba(11, 9, 10, 0.22) 100%);
+		linear-gradient(180deg, var(--color-accent-tint) 0%, var(--color-scrim-portrait) 100%);
 }
 
 .portrait-frame--crt .portrait-overlay {
@@ -64,46 +64,33 @@
 }
 
 .portrait-toggle {
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.06em;
-	padding: 0.32rem 0.5rem;
-	background: var(--color-surface-elevated);
-	border: 1px solid var(--color-border-strong);
-	color: var(--color-text-muted);
-	cursor: pointer;
-	text-align: center;
-	transition: all 0.1s steps(2);
-}
-
-.portrait-toggle:hover {
-	border-color: var(--color-accent);
-	color: var(--color-text);
-	background: var(--color-accent-muted);
+	width: 100%;
 }
 
 .hero__content {
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
+	gap: var(--space-4);
 }
 
 .hero__eyebrow {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.55rem;
+	gap: var(--space-2);
 	font-family: var(--font-mono);
-	font-size: 0.76rem;
-	letter-spacing: 0.08em;
+	font-size: var(--text-xs);
+	font-weight: 700;
+	letter-spacing: var(--tracking-wide);
 	color: var(--color-accent-bright);
 }
 
 .status-dot {
-	width: 9px;
-	height: 9px;
+	width: 8px;
+	height: 8px;
+	flex-shrink: 0;
 	background: var(--color-accent-bright);
-	box-shadow: 0 0 10px var(--color-accent);
-	animation: pulse-step 1.4s steps(2) infinite;
+	box-shadow: 0 0 8px var(--color-accent);
+	animation: pulse-step 1.4s var(--ease-step) infinite;
 }
 
 @keyframes pulse-step {
@@ -112,7 +99,7 @@
 }
 
 .hero__name {
-	font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+	font-size: var(--text-3xl);
 	line-height: 1.1;
 	color: var(--color-text);
 	text-shadow: 3px 3px 0px var(--color-accent-deep);
@@ -120,7 +107,7 @@
 
 .cursor {
 	color: var(--color-accent-bright);
-	animation: blink-step 1s steps(2) infinite;
+	animation: blink-step 1s var(--ease-step) infinite;
 }
 
 @keyframes blink-step {
@@ -130,13 +117,14 @@
 
 .hero__role {
 	font-family: var(--font-pixel);
-	font-size: 0.95rem;
+	font-size: var(--text-base);
+	font-weight: 700;
 	color: var(--color-text);
 }
 
 .hero__summary {
 	color: var(--color-text-muted);
-	font-size: 0.98rem;
+	font-size: var(--text-base);
 	max-width: 60ch;
 }
 
@@ -144,11 +132,11 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.45rem;
+	gap: var(--space-2);
 	font-family: var(--font-mono);
-	font-size: 0.78rem;
+	font-size: var(--text-xs);
 	color: var(--color-text);
-	padding: 0.5rem 0.75rem;
+	padding: var(--space-2) var(--space-3);
 	background: var(--color-bg);
 	border: 1px solid var(--color-border);
 	width: fit-content;
@@ -161,27 +149,18 @@
 .hero__actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.65rem;
-	margin-top: 0.25rem;
+	gap: var(--space-3);
 }
 
-.hero__actions a:hover {
-	text-decoration: none;
-}
-
-@media screen and (max-width: 820px) {
+@media screen and (max-width: 900px) {
 	.hero {
 		grid-template-columns: 1fr;
-		gap: 1.25rem;
-		padding: 1.25rem;
+		gap: var(--space-5);
 	}
 	.portrait-img--desktop {
 		display: none;
 	}
 	.portrait-img--mobile {
 		display: block;
-	}
-	.hero__eyebrow {
-		font-size: 0.68rem;
 	}
 }

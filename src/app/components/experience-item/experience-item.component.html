@@ -21,7 +21,7 @@
 
 		<span class="exp-dates">
 			<i class="fas fa-calendar" aria-hidden="true"></i>
-			{{ experience().start }} — {{ experience().end }}
+			{{ experience().start }} – {{ experience().end }}
 		</span>
 	</div>
 
@@ -31,14 +31,14 @@
 	@if (getLinkedProjects().length > 0 && !extraLink()) {
 		<div class="exp-projects">
 			<div class="exp-projects__head">
-				<span class="exp-projects__label">
+				<span class="meta-label exp-projects__label">
 					<i class="fas fa-cubes" aria-hidden="true"></i>
-					PROJECTS ({{ getLinkedProjects().length }})
+					{{ getLinkedProjects().length === 1 ? 'PROJECT' : 'PROJECTS' }} ({{ getLinkedProjects().length }})
 				</span>
 				<a
 					[routerLink]="['/projects']"
 					[queryParams]="{ exp: experience().id }"
-					class="filter-jump">
+					class="meta-label filter-jump">
 					<span>VIEW IN FILTER MATRIX</span>
 					<i class="fas fa-arrow-right" aria-hidden="true"></i>
 				</a>

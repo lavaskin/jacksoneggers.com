@@ -30,7 +30,7 @@ const projectsData: Project[] = [
 				icon: 'fab fa-github',
 			},
 		],
-		skills: [ SkillEnum.Android, SkillEnum.Java, SkillEnum.Git ],
+		skills: [ SkillEnum.Android, SkillEnum.Java ],
 		relevantExperience: ExperienceIdEnum.OSU,
 		images: [
 			'assets/pictures/league/0.webp',
@@ -55,7 +55,7 @@ const projectsData: Project[] = [
 			{ layer: 'Game Engine', tech: 'Unity / C#', detail: 'Image thresholding, wall generation, player physics & controls' },
 			{ layer: 'Native Bridge', tech: 'Android Studio / Java', detail: 'Custom AAR plugin exposing camera & photo gallery intents to Unity' },
 		],
-		skills: [ SkillEnum.Unity, SkillEnum.CSharp, SkillEnum.Java, SkillEnum.Android ],
+		skills: [ SkillEnum.CSharp, SkillEnum.Java, SkillEnum.Android ],
 		relevantExperience: ExperienceIdEnum.OSU,
 	},
 	{
@@ -63,7 +63,7 @@ const projectsData: Project[] = [
 		slug: 'slimes-discord-bot',
 		title: 'Slimes! Discord Bot',
 		tagline: 'Procedural pixel-spliced collectible Discord bot paired with an Angular collection viewer',
-		year: '2022–2026',
+		year: '2022 – 2026',
 		role: 'Creator & Full-Stack Developer',
 		category: 'Open Source',
 		description: `Discord bot built with Python, discord.py, and Pillow featuring custom procedural image splicing so players can generate, collect, and trade unique slimes—paired with an Angular & Firebase web gallery.`,
@@ -122,7 +122,7 @@ const projectsData: Project[] = [
 			{ layer: 'Frontend', tech: 'Nuxt 3 / Vue.js / Vuetify', detail: 'Live telemetry tables, graphs, and operator dashboards' },
 			{ layer: 'Backend', tech: 'C++ / Drogon / Linux', detail: 'High-performance REST API feeding simulation state' },
 		],
-		skills: [ SkillEnum.Nuxt3, SkillEnum.VueJS, SkillEnum.Vuetify, SkillEnum.Drogon, SkillEnum.Cpp ],
+		skills: [ SkillEnum.VueJS, SkillEnum.Cpp, SkillEnum.Linux ],
 		relevantExperience: ExperienceIdEnum.EtherForm,
 	},
 	{
@@ -153,7 +153,7 @@ const projectsData: Project[] = [
 		slug: 'slidermetrix',
 		title: 'Slidermetrix',
 		tagline: 'Enterprise real-time dial-testing and live audience research platform',
-		year: '2023–2024',
+		year: '2023 – 2024',
 		role: 'Primary Frontend Developer',
 		category: 'Enterprise',
 		description: `Online dial-testing web application for Dialsmith featuring real-time audience polling, live video Q&A sessions, and comprehensive administrative tools for configuring research studies.`,
@@ -179,7 +179,7 @@ const projectsData: Project[] = [
 				icon: 'fas fa-file-pdf',
 			}
 		],
-		skills: [ SkillEnum.VueJS, SkillEnum.Vuetify, SkillEnum.JavaScript, SkillEnum.Dotnet, SkillEnum.AWS ],
+		skills: [ SkillEnum.VueJS, SkillEnum.JavaScript, SkillEnum.Dotnet, SkillEnum.AWS ],
 		relevantExperience: ExperienceIdEnum.Buildable,
 	},
 	{
@@ -187,7 +187,7 @@ const projectsData: Project[] = [
 		slug: 'catholictv',
 		title: 'CatholicTV Streaming Suite',
 		tagline: 'Multi-platform TV streaming apps and web portal serving millions of monthly viewers',
-		year: '2022–2025',
+		year: '2022 – 2025',
 		role: 'Primary Developer & Maintainer',
 		category: 'Enterprise',
 		description: `Streaming ecosystem for CatholicTV used by millions monthly across AppleTV, SamsungTV, Android/FireTV, and the web. Authored both the AppleTV and SamsungTV apps from scratch while maintaining Android/FireTV and web.`,
@@ -224,11 +224,15 @@ const projectsData: Project[] = [
 				icon: 'fab fa-amazon',
 			}
 		],
-		skills: [ SkillEnum.Angular, SkillEnum.Dotnet, SkillEnum.AWS, SkillEnum.SQL, SkillEnum.Tizen, SkillEnum.Android, SkillEnum.SwiftUI, SkillEnum.PHP ],
+		skills: [ SkillEnum.Angular, SkillEnum.Dotnet, SkillEnum.AWS, SkillEnum.SQL, SkillEnum.Android, SkillEnum.SwiftUI, SkillEnum.PHP ],
 		relevantExperience: ExperienceIdEnum.Buildable,
 		images: [
 			'assets/pictures/ctv/0.webp',
 			'assets/pictures/ctv/1.webp',
+			'assets/pictures/ctv/2.webp',
+			'assets/pictures/ctv/3.webp',
+			'assets/pictures/ctv/4.webp',
+			'assets/pictures/ctv/5.webp',
 		],
 	},
 	{
@@ -257,7 +261,7 @@ const projectsData: Project[] = [
 				icon: 'fas fa-globe',
 			},
 		],
-		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.TailwindCSS, SkillEnum.PrimeNG, SkillEnum.Firebase ],
+		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.TailwindCSS, SkillEnum.Firebase ],
 		images: [
 			'assets/pictures/tierlist/0.webp',
 			'assets/pictures/tierlist/1.webp',
@@ -291,11 +295,15 @@ const projectsData: Project[] = [
 				icon: 'fas fa-globe',
 			},
 		],
-		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.TailwindCSS, SkillEnum.PrimeNG, SkillEnum.Firebase ],
+		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.TailwindCSS, SkillEnum.Firebase ],
 		images: [
 			'assets/pictures/quiz-helper/0.webp',
 			'assets/pictures/quiz-helper/1.webp',
 			'assets/pictures/quiz-helper/2.webp',
+			'assets/pictures/quiz-helper/3.webp',
+			'assets/pictures/quiz-helper/4.webp',
+			'assets/pictures/quiz-helper/5.webp',
+			'assets/pictures/quiz-helper/6.webp',
 		],
 		relevantExperience: ExperienceIdEnum.Freelance,
 	},
@@ -326,7 +334,7 @@ const projectsData: Project[] = [
 				icon: 'fab fa-github',
 			},
 		],
-		skills: [ SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.FFmpeg, SkillEnum.Linux ],
+		skills: [ SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.Linux ],
 		relevantExperience: ExperienceIdEnum.Freelance,
 	},
 	{
@@ -362,7 +370,7 @@ const projectsData: Project[] = [
 				icon: 'fab fa-github',
 			},
 		],
-		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.SQL, SkillEnum.TailwindCSS, SkillEnum.PrimeNG, SkillEnum.Dalamud, SkillEnum.Playwright ],
+		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.SQL, SkillEnum.TailwindCSS, SkillEnum.Playwright ],
 		images: [
 			'assets/pictures/mentor-roulette/0.webp',
 			'assets/pictures/mentor-roulette/1.webp',
@@ -378,7 +386,7 @@ const projectsData: Project[] = [
 		slug: 'guapish-platform',
 		title: 'GUAPISH Platform',
 		tagline: 'Multi-app podcast & media ranking ecosystem: Angular 22 site, admin CMS, .NET 10 API & Discord bot',
-		year: '2022–2026',
+		year: '2022 – 2026',
 		role: 'Solo Full-Stack Architect',
 		category: 'Production',
 		description: `Complete full-stack platform for the GUAPISH Podcast—evolved from a static site into a shared ASP.NET Core 10 + SQL Server backend powering the Angular 22 public catalog (guapish.com), a PrimeNG admin CMS, podcast RSS hosting, and a Python Discord bot.`,
@@ -406,7 +414,7 @@ const projectsData: Project[] = [
 				icon: 'fab fa-github',
 			},
 		],
-		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.SQL, SkillEnum.TailwindCSS, SkillEnum.PrimeNG, SkillEnum.Cloudflare, SkillEnum.Python ],
+		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.SQL, SkillEnum.TailwindCSS, SkillEnum.Cloudflare, SkillEnum.Python ],
 		images: [
 			'assets/pictures/guapish/0.webp',
 			'assets/pictures/guapish/1.webp',
@@ -424,7 +432,7 @@ const projectsData: Project[] = [
 		slug: 'jacksoneggers-com',
 		title: 'jacksoneggers.com',
 		tagline: 'Crimson pixel-brutalist portfolio featuring a DOM-colliding HTML5 Canvas rain engine',
-		year: '2022–2026',
+		year: '2022 – 2026',
 		role: 'Designer & Developer',
 		category: 'Open Source',
 		description: `My personal portfolio built with Angular 22 and hosted on Firebase Hosting—featuring a crimson pixel-brutalist aesthetic, interactive DOM-colliding pixel rain physics, a visual experience/skill filter matrix, and project dossiers.`,
@@ -446,7 +454,7 @@ const projectsData: Project[] = [
 				icon: 'fab fa-github',
 			},
 		],
-		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.Canvas, SkillEnum.CSS, SkillEnum.Firebase ],
+		skills: [ SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.Firebase ],
 		relevantExperience: ExperienceIdEnum.Freelance,
 	},
 	{
@@ -454,7 +462,7 @@ const projectsData: Project[] = [
 		slug: 'service-center',
 		title: 'Service Center',
 		tagline: 'High-volume healthcare clearinghouse claims & eligibility platform serving 80,000+ organizations',
-		year: '2025–Present',
+		year: '2025 – Present',
 		role: 'Application Developer',
 		category: 'Enterprise',
 		featured: true,
@@ -480,7 +488,12 @@ const projectsData: Project[] = [
 		skills: [ SkillEnum.Dotnet, SkillEnum.CSharp, SkillEnum.Angular, SkillEnum.TypeScript, SkillEnum.SQL, SkillEnum.Kubernetes ],
 		relevantExperience: ExperienceIdEnum.OfficeAlly,
 		images: [
-			'assets/pictures/service_center/claims_list.png'
+			'assets/pictures/service_center/claims_list.png',
+			'assets/pictures/service_center/manage_claims.webp',
+			'assets/pictures/service_center/upload_attachments.webp',
+			'assets/pictures/service_center/remit_detail.webp',
+			'assets/pictures/service_center/eligibility_promo.webp',
+			'assets/pictures/service_center/claims_status_promo.webp',
 		]
 	}
 ];

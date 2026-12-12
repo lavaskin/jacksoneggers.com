@@ -1,5 +1,6 @@
 .app {
 	position: relative;
+	isolation: isolate;
 	min-height: 100dvh;
 	display: flex;
 	flex-direction: column;
@@ -7,14 +8,10 @@
 
 .app-main {
 	flex: 1;
-	position: relative;
-	z-index: 10;
 }
 
 .site-footer {
-	position: relative;
-	z-index: 10;
-	padding: 0 2rem 2rem;
+	padding: 0 var(--space-6) var(--space-6);
 	max-width: 1120px;
 	width: 100%;
 	margin: 0 auto;
@@ -25,21 +22,21 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem 1.5rem;
-	padding: 0.85rem 1.15rem;
+	gap: var(--space-3) var(--space-5);
+	padding: var(--space-3) var(--space-4);
 	background: var(--color-surface);
 	border: 2px solid var(--color-border);
 	font-family: var(--font-mono);
-	font-size: 0.75rem;
+	font-size: var(--text-xs);
 	color: var(--color-text-muted);
 }
 
 .site-footer__brand {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.55rem;
+	gap: var(--space-2);
 	font-family: var(--font-pixel);
-	font-size: 0.7rem;
+	font-size: var(--text-xs);
 	color: var(--color-text);
 }
 
@@ -54,15 +51,15 @@
 	display: inline-flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--space-2);
 }
 
 .site-footer__meta .sep {
-	color: var(--color-border-strong);
+	color: var(--color-text-dim);
 }
 
 @media screen and (max-width: 768px) {
 	.site-footer {
-		padding: 0 1rem 1.5rem;
+		padding: 0 var(--space-4) var(--space-5);
 	}
 }
