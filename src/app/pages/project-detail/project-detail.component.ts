@@ -1,59 +1,60 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import projectsData from '../../data/projects.data';
-import experiencesData from '../../data/experience.data';
-import Project from '../../models/project.model';
-import Experience from '../../models/experience.model';
-import { ChipComponent } from '../../components/chip/chip.component';
+import { map } from 'rxjs';
+import { IconComponent } from '../../components/icon/icon.component';
 import { LightboxComponent } from '../../components/lightbox/lightbox.component';
+import { findProject, getExperience } from '../../data/lookup';
+import projects from '../../data/projects.data';
+import Project from '../../models/project.model';
+import { PageMetaService } from '../../services/page-meta.service';
 
 @Component({
 	selector: 'app-project-detail',
 	templateUrl: './project-detail.component.html',
 	styleUrls: ['./project-detail.component.css'],
-	imports: [RouterLink, ChipComponent, LightboxComponent],
+	imports: [RouterLink, IconComponent, LightboxComponent],
 })
 export class ProjectDetailComponent {
-	private readonly _route = inject(ActivatedRoute);
 	private readonly _router = inject(Router);
+	private readonly _pageMeta = inject(PageMetaService);
 
-	public readonly project = signal<Project | null>(null);
+	private readonly _slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug') ?? '')), {
+		initialValue: '',
+	});
+
+	public readonly project = computed(() => findProject(this._slug()) ?? null);
 	public readonly activeImage = signal(0);
-	public readonly showModal = signal(false);
+	public readonly showLightbox = signal(false);
 
-	public readonly experience = computed<Experience | null>(() => {
+	public readonly experience = computed(() => {
 		const p = this.project();
-		if (!p || p.relevantExperience === undefined) return null;
-		return experiencesData.find((e) => e.id === p.relevantExperience) ?? null;
+		return p ? getExperience(p.experience) : null;
 	});
 
 	public readonly neighbors = computed(() => {
 		const p = this.project();
-		if (!p) return { prev: null as Project | null, next: null as Project | null };
-		const idx = projectsData.findIndex((item) => item.id === p.id);
-		if (idx === -1) return { prev: null, next: null };
+		const idx = p ? projects.indexOf(p) : -1;
 		return {
-			prev: idx > 0 ? projectsData[idx - 1] : null,
-			next: idx < projectsData.length - 1 ? projectsData[idx + 1] : null,
+			prev: idx > 0 ? projects[idx - 1] : null,
+			next: idx >= 0 && idx < projects.length - 1 ? projects[idx + 1] : null,
 		};
 	});
 
+	/** Up to three projects sharing the most skills, with a bonus for the same role */
 	public readonly relatedProjects = computed<Project[]>(() => {
 		const current = this.project();
 		if (!current) return [];
 		const currentSkills = new Set(current.skills);
 
-		return projectsData
-			.filter((p) => p.id !== current.id)
-			.map((candidate) => {
-				let score = 0;
-				if (candidate.relevantExperience === current.relevantExperience) score += 2;
-				for (const s of candidate.skills) {
-					if (currentSkills.has(s)) score += 1;
-				}
-				return { candidate, score };
-			})
+		return projects
+			.filter((p) => p !== current)
+			.map((candidate) => ({
+				candidate,
+				score:
+					(candidate.experience === current.experience ? 2 : 0) +
+					candidate.skills.filter((s) => currentSkills.has(s)).length,
+			}))
 			.filter((entry) => entry.score > 0)
 			.sort((a, b) => b.score - a.score)
 			.slice(0, 3)
@@ -61,21 +62,27 @@ export class ProjectDetailComponent {
 	});
 
 	constructor() {
-		this._route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-			const raw = params.get('slug') ?? '';
-			let found = projectsData.find((p) => p.slug === raw);
+		effect(() => {
+			const p = this.project();
+			this.activeImage.set(0);
+			this.showLightbox.set(false);
 
-			// Backwards-compatible support for legacy numeric project IDs (/projects/9)
-			if (!found && raw !== '' && !isNaN(Number(raw))) {
-				found = projectsData.find((p) => p.id === Number(raw));
-				if (found) {
-					this._router.navigate(['/projects', found.slug], { replaceUrl: true });
-				}
+			if (!p) {
+				this._pageMeta.set({
+					title: 'Project not found',
+					description: "There's no project at this address.",
+					path: `/projects/${this._slug()}`,
+				});
+				return;
 			}
 
-			this.project.set(found ?? null);
-			this.activeImage.set(0);
-			this.showModal.set(false);
+			// Old links used numeric ids (/projects/9)
+			if (p.id !== this._slug()) {
+				this._router.navigate(['/projects', p.id], { replaceUrl: true });
+				return;
+			}
+
+			this._pageMeta.set({ title: p.title, description: p.tagline, path: `/projects/${p.id}` });
 		});
 	}
 }

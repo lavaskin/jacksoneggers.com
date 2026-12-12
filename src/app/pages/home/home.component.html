@@ -1,26 +1,89 @@
 <div class="page">
-	<app-title-card></app-title-card>
+	<app-title-card />
 
-	<!-- Interactive Pixel Telemetry Bar (4 separate rain colliders) -->
-	<section class="stats-grid" aria-label="Portfolio highlights">
+	<section class="stats-grid" aria-label="Highlights">
 		@for (s of stats; track s.label) {
-			<a
-				class="stat-tile"
-				[routerLink]="s.route"
-				[queryParams]="s.queryParams"
-				data-rain-collider>
-				<span class="stat-tile__value">{{ s.value }}</span>
+			<a class="stat-tile" [routerLink]="s.link" data-rain-collider>
+				<span class="stat-tile__value display">{{ s.value }}</span>
 				<span class="stat-tile__label">{{ s.label }}</span>
-				<span class="stat-tile__sub">{{ s.sub }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+				<span class="stat-tile__sub">{{ s.sub }} <app-icon name="arrow-right" /></span>
 			</a>
 		}
 	</section>
 
-	<!-- About & Interactive Skill Jumpers -->
-	<section class="container about-panel" data-rain-collider>
+	<section class="home-section" aria-labelledby="selected-work">
+		<div class="section-head">
+			<h2 id="selected-work">Selected work</h2>
+			<a routerLink="/projects" class="btn">
+				<span>All {{ stats[3].value }} projects</span>
+				<app-icon name="arrow-right" />
+			</a>
+		</div>
+
+		<div class="grid-3">
+			@for (p of featuredProjects; track p.id) {
+				<article class="container container--interactive featured-card" data-rain-collider>
+					@if (p.images?.length) {
+						<div class="featured-card__cover">
+							<img [src]="p.images![0]" alt="" loading="lazy" decoding="async" />
+						</div>
+					}
+
+					<div class="featured-card__meta">
+						<span class="meta">{{ p.year }}</span>
+						<span class="meta">{{ experienceName(p) }}</span>
+					</div>
+
+					<h3 class="featured-card__title">
+						<a [routerLink]="['/projects', p.id]">{{ p.title }}</a>
+					</h3>
+
+					<p class="featured-card__tagline">{{ p.tagline }}</p>
+
+					<div class="chip-list">
+						@for (s of p.skills.slice(0, maxCardSkills); track s) {
+							<span class="chip">{{ s }}</span>
+						}
+						@if (p.skills.length > maxCardSkills) {
+							<span class="meta">+{{ p.skills.length - maxCardSkills }} more</span>
+						}
+					</div>
+				</article>
+			}
+		</div>
+	</section>
+
+	<section class="container" aria-labelledby="experience-heading" data-rain-collider>
 		<div class="panel-head">
-			<span class="pixel-tag"><i class="fas fa-user-astronaut" aria-hidden="true"></i> ABOUT ME</span>
-			<span class="mono-meta">OSU '21 // B.S. APPLIED CS (AI TRACK)</span>
+			<h2 id="experience-heading" class="label">Experience</h2>
+			<div class="btn-row">
+				<a [href]="contact.resume" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">
+					<app-icon name="pdf" />
+					<span>Resume</span>
+				</a>
+				<a routerLink="/experience" class="btn btn--sm">
+					<span>Full experience</span>
+					<app-icon name="arrow-right" />
+				</a>
+			</div>
+		</div>
+
+		<ul class="exp-list">
+			@for (e of experienceRows; track e.id) {
+				<li>
+					<a class="exp-row" routerLink="/experience" [fragment]="e.id">
+						<span class="exp-row__place">{{ e.place }}</span>
+						<span class="exp-row__position">{{ e.position }}</span>
+						<span class="exp-row__dates">{{ e.dates }}</span>
+					</a>
+				</li>
+			}
+		</ul>
+	</section>
+
+	<section class="container" aria-labelledby="about-heading" data-rain-collider>
+		<div class="panel-head">
+			<h2 id="about-heading" class="label">About me</h2>
 		</div>
 
 		<div class="about-grid">
@@ -32,110 +95,20 @@
 				</p>
 				<p>
 					Since graduating, I've shipped multi-platform TV apps, enterprise web platforms, defense simulation
-					tooling, and high-volume healthcare clearinghouse software—while continuing to build self-hosted
-					full-stack ecosystems, Discord bots, game plugins, and developer CLIs in my spare time. Outside of
+					tooling, and high-volume healthcare clearinghouse software, while continuing to build self-hosted
+					full-stack platforms, Discord bots, game plugins, and developer CLIs in my spare time. Outside of
 					code, I'm usually playing video games, watching movies, or wrenching on my cars.
 				</p>
 			</div>
 
 			<div class="about-skills">
-				<p class="meta-label">Jump to projects by skill</p>
-				<div class="about-skills__list">
+				<p class="label">Browse projects by skill</p>
+				<div class="chip-list">
 					@for (skill of quickSkills; track skill) {
-						<a [routerLink]="['/projects']" [queryParams]="{ skills: skill }" class="skill-link">
-							<app-chip [text]="skill" [interactive]="true"></app-chip>
-						</a>
+						<a [routerLink]="['/projects']" [queryParams]="{ skills: skill }" class="chip chip--lg">{{ skill }}</a>
 					}
 				</div>
 			</div>
-		</div>
-	</section>
-
-	<!-- Current Role Spotlight -->
-	<section class="container current-role" data-rain-collider>
-		<div class="panel-head">
-			<span class="pixel-tag"><i class="fas fa-briefcase" aria-hidden="true"></i> CURRENT ROLE</span>
-			<span class="mono-meta">{{ recentExperience.start }} – {{ recentExperience.end }}</span>
-		</div>
-
-		<div class="current-role__body">
-			<div>
-				<h2 class="current-role__title">
-					{{ recentExperience.place }}
-					<span class="current-role__pos">// {{ recentExperience.position }}</span>
-				</h2>
-				<p class="current-role__desc">{{ recentExperience.description }}</p>
-			</div>
-
-			<div class="current-role__footer">
-				<div class="chip-row">
-					@for (s of recentExperience.skills ?? []; track s) {
-						<a [routerLink]="['/projects']" [queryParams]="{ skills: s }" class="skill-link">
-							<app-chip [text]="s" [interactive]="true"></app-chip>
-						</a>
-					}
-				</div>
-				<a [routerLink]="['/experience', recentExperience.id]" class="btn">
-					<span>FULL TIMELINE</span>
-					<i class="fas fa-arrow-right" aria-hidden="true"></i>
-				</a>
-			</div>
-		</div>
-	</section>
-
-	<!-- Featured Projects Grid -->
-	<section class="featured-section">
-		<div class="featured-header">
-			<div>
-				<span class="pixel-tag"><i class="fas fa-star" aria-hidden="true"></i> FEATURED BUILDS</span>
-				<h2>Selected Work</h2>
-			</div>
-			<a routerLink="/projects" class="btn btn--primary">
-				<span>EXPLORE ALL {{ stats[0].value }} PROJECTS</span>
-				<i class="fas fa-arrow-right" aria-hidden="true"></i>
-			</a>
-		</div>
-
-		<div class="featured-grid">
-			@for (p of featuredProjects; track p.id) {
-				<article class="container featured-card" data-rain-collider>
-					<div class="featured-card__meta">
-						<span class="mono-meta">{{ p.year }}</span>
-						@if (p.relevantExperience !== undefined) {
-							<a
-								[routerLink]="['/projects']"
-								[queryParams]="{ exp: p.relevantExperience }"
-								class="exp-badge"
-								[title]="'Filter projects by ' + getExperienceName(p.relevantExperience)">
-								<i class="fas fa-briefcase" aria-hidden="true"></i>
-								<span>{{ getExperienceName(p.relevantExperience) }}</span>
-							</a>
-						}
-					</div>
-
-					<h3 class="featured-card__title">
-						<a [routerLink]="['/projects', p.slug]">{{ p.title }}</a>
-					</h3>
-
-					<p class="featured-card__tagline">{{ p.tagline }}</p>
-
-					<div class="chip-row">
-						@for (s of p.skills.slice(0, 5); track s) {
-							<app-chip [text]="s"></app-chip>
-						}
-						@if (p.skills.length > 5) {
-							<span class="more-count">+{{ p.skills.length - 5 }}</span>
-						}
-					</div>
-
-					<div class="featured-card__actions">
-						<a [routerLink]="['/projects', p.slug]" class="btn">
-							<span>OPEN DOSSIER</span>
-							<i class="fas fa-arrow-right" aria-hidden="true"></i>
-						</a>
-					</div>
-				</article>
-			}
 		</div>
 	</section>
 </div>

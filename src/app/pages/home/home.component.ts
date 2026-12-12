@@ -1,38 +1,43 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import experienceData from '../../data/experience.data';
-import projectsData from '../../data/projects.data';
-import { ExperienceIdEnum } from '../../models/enums/experience.enum';
-import { ProjectIdEnum } from '../../models/enums/projects.enum';
-import { SkillEnum } from '../../models/enums/skills.enum';
-import Experience from '../../models/experience.model';
-import Project from '../../models/project.model';
+import { IconComponent } from '../../components/icon/icon.component';
 import { TitleCardComponent } from '../../components/title-card/title-card.component';
-import { ChipComponent } from '../../components/chip/chip.component';
+import { CONTACT } from '../../data/contact';
+import experiences from '../../data/experience.data';
+import { getExperience } from '../../data/lookup';
+import projects from '../../data/projects.data';
+import { SkillEnum } from '../../models/enums/skills.enum';
+import Project from '../../models/project.model';
+import { PageMetaService } from '../../services/page-meta.service';
+import { formatRange, monthsBetween } from '../../utils/dates';
 
 interface StatTile {
 	value: string;
 	label: string;
 	sub: string;
-	route: string;
-	queryParams?: Record<string, string>;
+	link: string[];
 }
+
+const jobs = experiences.filter((e) => e.kind === 'job');
+const firstJobStart = jobs.map((e) => e.start).sort()[0];
 
 @Component({
 	selector: 'app-home',
 	templateUrl: './home.component.html',
 	styleUrls: ['./home.component.css'],
-	imports: [TitleCardComponent, ChipComponent, RouterLink],
+	imports: [TitleCardComponent, RouterLink, IconComponent],
 })
 export class HomeComponent {
-	public readonly recentExperience: Experience =
-		experienceData.find((e) => e.id === ExperienceIdEnum.OfficeAlly) ?? experienceData[0];
+	public readonly contact = CONTACT;
+	public readonly featuredProjects: Project[] = projects.filter((p) => p.featured);
+	public readonly maxCardSkills = 4;
 
-	public readonly featuredProjects: Project[] = [
-		projectsData.find((p) => p.id === ProjectIdEnum.ServiceCenter) ?? projectsData[0],
-		projectsData.find((p) => p.id === ProjectIdEnum.MentorRouletteTracker) ?? projectsData[1],
-		projectsData.find((p) => p.id === ProjectIdEnum.Guapish) ?? projectsData[2],
-	];
+	public readonly experienceRows = experiences.map((e) => ({
+		id: e.id,
+		place: e.place,
+		position: e.position,
+		dates: formatRange(e.start, e.end),
+	}));
 
 	public readonly quickSkills: SkillEnum[] = [
 		SkillEnum.Angular,
@@ -49,36 +54,40 @@ export class HomeComponent {
 
 	public readonly stats: StatTile[] = [
 		{
-			value: String(projectsData.length).padStart(2, '0'),
-			label: 'PROJECTS',
-			sub: 'Filter by stack & role',
-			route: '/projects',
+			value: `${Math.floor(monthsBetween(firstJobStart, null) / 12)}+`,
+			label: 'Years professional',
+			sub: jobs.map((e) => e.shortName).join(', '),
+			link: ['/experience'],
 		},
 		{
-			value: String(
-				projectsData.filter((p) => p.relevantExperience === ExperienceIdEnum.Freelance).length
-			).padStart(2, '0'),
-			label: 'SOLO BUILDS',
-			sub: 'Apps, APIs & CLI tools',
-			route: '/projects',
-			queryParams: { exp: String(ExperienceIdEnum.Freelance) },
+			value: '80,000+',
+			label: 'Healthcare orgs',
+			sub: 'Use Service Center, which I build',
+			link: ['/projects', 'service-center'],
 		},
 		{
-			value: '04+',
-			label: 'YEARS PRO',
-			sub: 'Enterprise to indie',
-			route: '/experience',
+			value: '1M+',
+			label: 'Monthly viewers',
+			sub: 'Watch on the CatholicTV apps I built',
+			link: ['/projects', 'catholictv'],
 		},
 		{
-			value: String(new Set(projectsData.flatMap((p) => p.skills)).size).padStart(2, '0'),
-			label: 'TECH STACKS',
-			sub: 'Interactive skill matrix',
-			route: '/projects',
+			value: String(projects.length),
+			label: 'Projects',
+			sub: 'At work and on my own',
+			link: ['/projects'],
 		},
 	];
 
-	public getExperienceName(id?: ExperienceIdEnum): string {
-		if (id === undefined) return '';
-		return experienceData.find((e) => e.id === id)?.shortName ?? '';
+	constructor() {
+		inject(PageMetaService).set({
+			description:
+				'Jackson Eggers is a full-stack software engineer in San Antonio, TX, building Angular and .NET apps for healthcare, streaming and his own self-hosted platforms.',
+			path: '/',
+		});
+	}
+
+	public experienceName(project: Project): string {
+		return getExperience(project.experience).shortName;
 	}
 }

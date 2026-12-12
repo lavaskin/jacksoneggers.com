@@ -1,18 +1,26 @@
-import { ExperienceIdEnum } from "./enums/experience.enum";
-import { ProjectIdEnum } from "./enums/projects.enum";
-import { SkillEnum } from "./enums/skills.enum";
+import { SkillEnum } from './enums/skills.enum';
+
+export type ExperienceId = 'office-ally' | 'buildable' | 'etherform' | 'independent' | 'oregon-state';
+
+export type ExperienceKind = 'job' | 'independent' | 'education';
 
 export default interface Experience {
-	id: ExperienceIdEnum;
+	/** Also the URL slug */
+	id: ExperienceId;
+	/** Numeric id the previous version of the site used in its URLs */
+	legacyId: number;
+	kind: ExperienceKind;
 	shortName: string;
 
 	link?: string;
 	place: string;
 	position: string;
-	description: string;
+	summary: string;
+	highlights: string[];
+	/** YYYY-MM */
 	start: string;
-	end: string;
+	/** YYYY-MM, or null while it's ongoing */
+	end: string | null;
 
-	relevantProjects: ProjectIdEnum[];
-	skills?: SkillEnum[];
+	skills: SkillEnum[];
 }

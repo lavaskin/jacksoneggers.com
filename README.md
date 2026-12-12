@@ -1,27 +1,22 @@
 # [jacksoneggers.com](https://jacksoneggers.com)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) ```v13.3.4```, but currently running on ```v22.0.5```.
+My personal portfolio: an Angular 22 app, prerendered to static HTML and hosted on Firebase Hosting.
 
-## Development server
+## Development
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+```sh
+npm install
+npm start          # dev server at http://localhost:4200
+npm run build      # production build into dist/browser
+```
 
-## Code scaffolding
+## How it's put together
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- **Content** lives in `src/app/data`: `projects.data.ts` (in display order, strongest first; `featured` ones appear on the home page) and `experience.data.ts`. Ids double as URL slugs (`/projects/service-center`, `/experience#buildable`). The `legacyId` fields keep links from the old numeric URLs working.
+- **Prerendering**: `ng build` renders every page in `app.routes.server.ts` to its own `index.html`, so each one has real content, a title and link-preview tags before any JavaScript runs. Anything else gets `index.csr.html`, which Firebase serves as the fallback and the router then redirects.
+- **Icons** are inline SVGs from Font Awesome's icon packages. Add new ones to `src/app/icons.ts`.
+- **Pixel rain** (`components/pixel-rain`) is a canvas behind the page. Any element with `data-rain-collider` becomes something the rain splashes on.
 
-## Build
+## Deploying
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Merging into `main` deploys to Firebase Hosting through GitHub Actions. Pull requests get a preview channel.

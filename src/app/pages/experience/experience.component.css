@@ -28,7 +28,7 @@
 	box-shadow: var(--shadow-pixel-sm);
 }
 
-.timeline-node--active {
+.timeline-node--current {
 	background: var(--color-accent-bright);
 	box-shadow: 0 0 12px var(--color-accent), var(--shadow-pixel-sm);
 }
@@ -45,10 +45,11 @@
 }
 
 .timeline-card {
+	display: block;
 	min-width: 0;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 640px) {
 	.timeline-row {
 		grid-template-columns: 1fr;
 	}

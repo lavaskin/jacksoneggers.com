@@ -1,7 +1,22 @@
-import { ExperienceIdEnum } from "./enums/experience.enum";
-import { ProjectIdEnum } from "./enums/projects.enum";
-import { SkillEnum } from "./enums/skills.enum";
-import Link from "./link.model";
+import { SkillEnum } from './enums/skills.enum';
+import { ExperienceId } from './experience.model';
+import Link from './link.model';
+
+export type ProjectId =
+	| 'service-center'
+	| 'mentor-roulette-tracker'
+	| 'guapish-platform'
+	| 'catholictv'
+	| 'slidermetrix'
+	| 'review-clips-creator'
+	| 'quiz-helper'
+	| 'tierlist-maker'
+	| 'stanford-health-tracker'
+	| 'cranny-gui'
+	| 'slimes-discord-bot'
+	| 'jacksoneggers-com'
+	| 'draw-and-play'
+	| 'league-lookup';
 
 export interface ArchitectureNode {
 	layer: string;
@@ -17,8 +32,10 @@ export type ProjectCategory =
 	| 'Academic';
 
 export default interface Project {
-	id: ProjectIdEnum;
-	slug: string;
+	/** Also the URL slug */
+	id: ProjectId;
+	/** Numeric id the previous version of the site used in its URLs */
+	legacyId: number;
 
 	title: string;
 	tagline: string;
@@ -29,11 +46,12 @@ export default interface Project {
 	year: string;
 	role: string;
 	category: ProjectCategory;
+	/** Shown in "Selected work" on the home page */
 	featured?: boolean;
 
 	links?: Link[];
 	images?: string[];
 	skills: SkillEnum[];
 
-	relevantExperience?: ExperienceIdEnum;
+	experience: ExperienceId;
 }

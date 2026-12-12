@@ -1,190 +1,134 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import projectsData from '../../data/projects.data';
-import experiencesData from '../../data/experience.data';
-import { ExperienceIdEnum } from '../../models/enums/experience.enum';
-import { SKILL_CATEGORY_MAP, SkillCategory, SkillEnum } from '../../models/enums/skills.enum';
-import Project from '../../models/project.model';
+import { ActivatedRoute, Router } from '@angular/router';
+import { IconComponent } from '../../components/icon/icon.component';
+import { LightboxComponent } from '../../components/lightbox/lightbox.component';
 import { ProjectComponent } from '../../components/project/project.component';
+import { CONTACT } from '../../data/contact';
+import experiences from '../../data/experience.data';
+import { findExperience } from '../../data/lookup';
+import projects from '../../data/projects.data';
+import { SKILL_CATEGORY_MAP, SkillCategory, SkillEnum } from '../../models/enums/skills.enum';
+import Experience, { ExperienceId } from '../../models/experience.model';
+import Project from '../../models/project.model';
+import { PageMetaService } from '../../services/page-meta.service';
 
 interface SkillGroup {
 	category: SkillCategory;
 	skills: SkillEnum[];
 }
 
+const SKILL_VALUES = new Set<string>(Object.values(SkillEnum));
+
 @Component({
 	selector: 'app-projects',
 	templateUrl: './projects.component.html',
 	styleUrls: ['./projects.component.css'],
-	imports: [ProjectComponent],
+	imports: [ProjectComponent, LightboxComponent, IconComponent],
 })
 export class ProjectsComponent {
-	public readonly allProjects = projectsData;
-	public readonly experiences = experiencesData;
-
-	public readonly selectedExperience = signal<ExperienceIdEnum | null>(null);
-	public readonly selectedSkills = signal<Set<SkillEnum>>(new Set());
-	public readonly matchMode = signal<'any' | 'all'>('any');
-	public readonly searchQuery = signal('');
-	public readonly viewMode = signal<'grid' | 'list'>('grid');
-	public readonly showSkillMatrix = signal(typeof window === 'undefined' ? true : window.innerWidth > 768);
-
 	private readonly _route = inject(ActivatedRoute);
 	private readonly _router = inject(Router);
 
-	public readonly skillGroups: SkillGroup[] = this._buildSkillGroups();
+	public readonly allProjects = projects;
+	public readonly experiences = experiences;
+	public readonly contact = CONTACT;
+	public readonly skillGroups = buildSkillGroups(projects);
 
-	public readonly activeSkillCount = computed(() => this.selectedSkills().size);
+	public readonly selectedExperience = signal<ExperienceId | null>(null);
+	public readonly selectedSkills = signal<ReadonlySet<SkillEnum>>(new Set());
+	public readonly searchQuery = signal('');
+	public readonly showSkills = signal(false);
 
-	public readonly hasActiveFilters = computed(
-		() =>
-			this.selectedExperience() !== null ||
-			this.selectedSkills().size > 0 ||
-			this.searchQuery().trim().length > 0
+	public readonly lightboxProject = signal<Project | null>(null);
+	public readonly lightboxIndex = signal(0);
+	public readonly lightboxOpen = signal(false);
+
+	private readonly _query = computed(() => this.searchQuery().trim().toLowerCase());
+
+	/** Projects matching the search and skills, before the role filter: drives the role counts */
+	private readonly _matchingSearchAndSkills = computed(() =>
+		this.allProjects.filter(
+			(p) => matchesSearch(p, this._query()) && matchesSkills(p, this.selectedSkills())
+		)
 	);
 
-	/** Projects matching the current search + skill filters (used to compute Experience tab counts) */
-	private readonly _projectsMatchingSkillsAndSearch = computed(() => {
-		const skills = this.selectedSkills();
-		const mode = this.matchMode();
-		const q = this.searchQuery().trim().toLowerCase();
+	public readonly allCount = computed(() => this._matchingSearchAndSkills().length);
 
-		return this.allProjects.filter((p) => {
-			if (!this._matchesSearch(p, q)) return false;
-			return this._matchesSkills(p, skills, mode);
-		});
-	});
-
-	/** Projects matching the current experience + search filters (used to light up relevant skills) */
-	private readonly _projectsMatchingExperienceAndSearch = computed(() => {
-		const exp = this.selectedExperience();
-		const q = this.searchQuery().trim().toLowerCase();
-
-		return this.allProjects.filter((p) => {
-			if (exp !== null && p.relevantExperience !== exp) return false;
-			return this._matchesSearch(p, q);
-		});
-	});
-
-	/** Count of all roles matching current skill + search filters (for the ALL ROLES node) */
-	public readonly allRolesCount = computed(() => this._projectsMatchingSkillsAndSearch().length);
-
-	/** Final visible projects list */
 	public readonly filteredProjects = computed(() => {
 		const exp = this.selectedExperience();
-		return this._projectsMatchingSkillsAndSearch().filter(
-			(p) => exp === null || p.relevantExperience === exp
-		);
+		return this._matchingSearchAndSkills().filter((p) => exp === null || p.experience === exp);
 	});
 
-	/** Map of ExperienceId -> count of projects matching current skill/search filters */
 	public readonly experienceCounts = computed(() => {
-		const map = new Map<ExperienceIdEnum, number>();
-		for (const exp of this.experiences) {
-			map.set(exp.id, 0);
+		const counts = new Map<ExperienceId, number>();
+		for (const p of this._matchingSearchAndSkills()) {
+			counts.set(p.experience, (counts.get(p.experience) ?? 0) + 1);
 		}
-		for (const p of this._projectsMatchingSkillsAndSearch()) {
-			if (p.relevantExperience !== undefined) {
-				map.set(p.relevantExperience, (map.get(p.relevantExperience) ?? 0) + 1);
-			}
-		}
-		return map;
+		return counts;
 	});
 
-	/** Map of Skill -> count of projects in current Experience + Search slice */
+	/** For each skill, how many projects there'd be with that skill added to the filters */
 	public readonly skillCounts = computed(() => {
-		const map = new Map<SkillEnum, number>();
-		const pool = this._projectsMatchingExperienceAndSearch();
-		const active = this.selectedSkills();
-		const mode = this.matchMode();
-
-		for (const p of pool) {
-			// In AND mode, show how many projects would remain if this skill is also active
-			if (mode === 'all' && active.size > 0) {
-				let matchesAllSelected = true;
-				for (const s of active) {
-					if (!p.skills.includes(s)) {
-						matchesAllSelected = false;
-						break;
-					}
-				}
-				if (!matchesAllSelected) continue;
-			}
+		const counts = new Map<SkillEnum, number>();
+		for (const p of this.filteredProjects()) {
 			for (const s of p.skills) {
-				map.set(s, (map.get(s) ?? 0) + 1);
+				counts.set(s, (counts.get(s) ?? 0) + 1);
 			}
 		}
-		return map;
+		return counts;
 	});
 
-	public readonly selectedExperienceObj = computed(() => {
-		const exp = this.selectedExperience();
-		if (exp === null) return null;
-		return this.experiences.find((e) => e.id === exp) ?? null;
-	});
+	public readonly selectedExperienceObj = computed<Experience | null>(
+		() => this.experiences.find((e) => e.id === this.selectedExperience()) ?? null
+	);
+
+	public readonly hasActiveFilters = computed(
+		() => this.selectedExperience() !== null || this.selectedSkills().size > 0 || this._query().length > 0
+	);
 
 	constructor() {
+		inject(PageMetaService).set({
+			title: 'Projects',
+			description: 'Projects Jackson Eggers has built at work and on his own, from healthcare and streaming platforms to self-hosted apps and developer tools.',
+			path: '/projects',
+		});
+
 		this._route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-			const expParam = params.get('exp');
-			if (expParam !== null && !isNaN(Number(expParam))) {
-				const parsed = Number(expParam) as ExperienceIdEnum;
-				if (this.experiences.some((e) => e.id === parsed)) {
-					this.selectedExperience.set(parsed);
-				}
-			} else if (expParam === null) {
-				this.selectedExperience.set(null);
-			}
+			this.selectedExperience.set(findExperience(params.get('exp') ?? '')?.id ?? null);
 
-			const skillsParam = params.get('skills');
-			if (skillsParam) {
-				const validValues = new Set<string>(Object.values(SkillEnum));
-				const parsedSkills = skillsParam
-					.split(',')
-					.map((s) => s.trim())
-					.filter((s): s is SkillEnum => validValues.has(s));
-				this.selectedSkills.set(new Set(parsedSkills));
-			} else {
-				this.selectedSkills.set(new Set());
-			}
+			const skills = (params.get('skills') ?? '')
+				.split(',')
+				.map((s) => s.trim())
+				.filter((s): s is SkillEnum => SKILL_VALUES.has(s));
+			this.selectedSkills.set(new Set(skills));
 
-			const modeParam = params.get('mode');
-			if (modeParam === 'all' || modeParam === 'any') {
-				this.matchMode.set(modeParam);
+			// The URL holds the trimmed query; don't overwrite what's being typed (like a trailing space)
+			const q = params.get('q') ?? '';
+			if (q !== this.searchQuery().trim()) {
+				this.searchQuery.set(q);
 			}
-
-			const qParam = params.get('q');
-			this.searchQuery.set(qParam ?? '');
 		});
 	}
 
-	public selectExperience(id: ExperienceIdEnum | null): void {
-		const next = this.selectedExperience() === id ? null : id;
-		this.selectedExperience.set(next);
+	public selectExperience(id: ExperienceId | null): void {
+		this.selectedExperience.set(this.selectedExperience() === id ? null : id);
 		this._syncUrl();
 	}
 
 	public toggleSkill(skill: SkillEnum): void {
-		this.selectedSkills.update((prev) => {
-			const next = new Set(prev);
-			if (next.has(skill)) {
-				next.delete(skill);
-			} else {
-				next.add(skill);
-			}
-			return next;
-		});
-		this._syncUrl();
-	}
-
-	public setMatchMode(mode: 'any' | 'all'): void {
-		this.matchMode.set(mode);
+		const next = new Set(this.selectedSkills());
+		if (next.has(skill)) {
+			next.delete(skill);
+		} else {
+			next.add(skill);
+		}
+		this.selectedSkills.set(next);
 		this._syncUrl();
 	}
 
 	public onSearchInput(event: Event): void {
-		const value = (event.target as HTMLInputElement).value;
-		this.searchQuery.set(value);
+		this.searchQuery.set((event.target as HTMLInputElement).value);
 		this._syncUrl();
 	}
 
@@ -197,78 +141,62 @@ export class ProjectsComponent {
 		this.selectedExperience.set(null);
 		this.selectedSkills.set(new Set());
 		this.searchQuery.set('');
-		this.matchMode.set('any');
 		this._syncUrl();
 	}
 
-	public getExperienceCount(id: ExperienceIdEnum): number {
-		return this.experienceCounts().get(id) ?? 0;
-	}
-
-	public getSkillCount(skill: SkillEnum): number {
-		return this.skillCounts().get(skill) ?? 0;
-	}
-
-	public isSkillSelected(skill: SkillEnum): boolean {
-		return this.selectedSkills().has(skill);
-	}
-
-	public selectedSkillsArray(): SkillEnum[] {
-		return Array.from(this.selectedSkills());
-	}
-
-	private _matchesSearch(p: Project, q: string): boolean {
-		if (!q) return true;
-		const haystack = `${p.title} ${p.tagline} ${p.description} ${p.skills.join(' ')} ${p.category} ${p.year}`.toLowerCase();
-		return haystack.includes(q);
-	}
-
-	private _matchesSkills(p: Project, skills: Set<SkillEnum>, mode: 'any' | 'all'): boolean {
-		if (skills.size === 0) return true;
-		if (mode === 'all') {
-			for (const s of skills) {
-				if (!p.skills.includes(s)) return false;
-			}
-			return true;
-		}
-		for (const s of skills) {
-			if (p.skills.includes(s)) return true;
-		}
-		return false;
-	}
-
-	private _buildSkillGroups(): SkillGroup[] {
-		const counts = new Map<SkillEnum, number>();
-		for (const p of this.allProjects) {
-			for (const s of p.skills) {
-				counts.set(s, (counts.get(s) ?? 0) + 1);
-			}
-		}
-
-		const order: SkillCategory[] = ['Languages', 'Frameworks & UI', 'Backend & Tooling'];
-		return order.map((category) => {
-			const skills = Array.from(counts.keys())
-				.filter((s) => SKILL_CATEGORY_MAP[s] === category)
-				.sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b));
-			return { category, skills };
-		});
+	public openImage(project: Project, index: number): void {
+		this.lightboxProject.set(project);
+		this.lightboxIndex.set(index);
+		this.lightboxOpen.set(true);
 	}
 
 	private _syncUrl(): void {
 		const exp = this.selectedExperience();
 		const skills = Array.from(this.selectedSkills());
 		const q = this.searchQuery().trim();
-		const mode = this.matchMode();
 
 		this._router.navigate([], {
 			relativeTo: this._route,
 			queryParams: {
-				exp: exp !== null ? String(exp) : null,
+				exp: exp ?? null,
 				skills: skills.length > 0 ? skills.join(',') : null,
 				q: q.length > 0 ? q : null,
-				mode: skills.length > 1 ? mode : null,
 			},
 			replaceUrl: true,
+			// Filtering shouldn't jump the page back to the top
+			scroll: 'manual',
 		});
 	}
+}
+
+function matchesSearch(p: Project, query: string): boolean {
+	if (!query) return true;
+	const haystack = `${p.title} ${p.tagline} ${p.description} ${p.skills.join(' ')} ${p.category} ${p.year}`;
+	return haystack.toLowerCase().includes(query);
+}
+
+/** A project matches when it uses every selected skill */
+function matchesSkills(p: Project, skills: ReadonlySet<SkillEnum>): boolean {
+	for (const s of skills) {
+		if (!p.skills.includes(s)) return false;
+	}
+	return true;
+}
+
+/** Skills used by at least one project, grouped by category, most-used first */
+function buildSkillGroups(all: Project[]): SkillGroup[] {
+	const usage = new Map<SkillEnum, number>();
+	for (const p of all) {
+		for (const s of p.skills) {
+			usage.set(s, (usage.get(s) ?? 0) + 1);
+		}
+	}
+
+	const order: SkillCategory[] = ['Languages', 'Frameworks & UI', 'Backend & Tooling'];
+	return order.map((category) => ({
+		category,
+		skills: Array.from(usage.keys())
+			.filter((s) => SKILL_CATEGORY_MAP[s] === category)
+			.sort((a, b) => (usage.get(b) ?? 0) - (usage.get(a) ?? 0) || a.localeCompare(b)),
+	}));
 }

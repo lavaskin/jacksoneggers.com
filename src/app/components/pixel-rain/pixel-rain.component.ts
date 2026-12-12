@@ -1,12 +1,13 @@
 import {
 	Component,
+	DestroyRef,
 	ElementRef,
-	ViewChild,
-	AfterViewInit,
-	OnDestroy,
-	inject,
+	afterNextRender,
 	effect,
-	NgZone
+	inject,
+	signal,
+	untracked,
+	viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -49,6 +50,48 @@ interface ColliderRect {
 	bottom: number;
 }
 
+/** Colours derived from the theme's CSS variables, so the rain follows the palette */
+interface RainPalette {
+	head: string;
+	headBright: string;
+	body: string;
+	bodyBright: string;
+	tail: string;
+	drip: string;
+	splashHot: [number, number, number];
+	splash: [number, number, number];
+	splashFade: [number, number, number];
+}
+
+function readPalette(): RainPalette {
+	const styles = getComputedStyle(document.documentElement);
+	const read = (name: string) => styles.getPropertyValue(name).trim();
+	const rgb = (hex: string): [number, number, number] => {
+		const n = parseInt(hex.replace('#', ''), 16);
+		return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+	};
+	const accent = read('--color-accent');
+	const bright = read('--color-accent-bright');
+	const deep = read('--color-accent-deep');
+	const [dr, dg, db] = rgb(deep);
+
+	return {
+		head: accent,
+		headBright: bright,
+		body: deep,
+		bodyBright: accent,
+		tail: `rgba(${dr}, ${dg}, ${db}, 0.55)`,
+		drip: bright,
+		splashHot: rgb(read('--color-accent-pale')),
+		splash: rgb(bright),
+		splashFade: rgb(deep),
+	};
+}
+
+function rgba([r, g, b]: [number, number, number], alpha: number): string {
+	return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+}
+
 @Component({
 	selector: 'app-pixel-rain',
 	template: `
@@ -75,19 +118,20 @@ interface ColliderRect {
 		}
 	`]
 })
-export class PixelRainComponent implements AfterViewInit, OnDestroy {
-	@ViewChild('rainCanvas', { static: true })
-	private canvasRef!: ElementRef<HTMLCanvasElement>;
+export class PixelRainComponent {
+	private readonly _canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('rainCanvas');
 
 	public readonly rainSettings = inject(RainSettingsService);
-	private readonly _ngZone = inject(NgZone);
 	private readonly _router = inject(Router);
+	private readonly _ready = signal(false);
 
 	private _ctx: CanvasRenderingContext2D | null = null;
+	private _palette: RainPalette | null = null;
 	private _rafId: number | null = null;
 	private _width = 0;
 	private _height = 0;
 	private readonly _pixelSize = 3;
+	private readonly _maxSplashes = 240;
 
 	private _drops: Raindrop[] = [];
 	private _splashes: SplashParticle[] = [];
@@ -100,8 +144,6 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 
 	private _lastFrameTime = 0;
 	private _lastColliderSync = 0;
-	private _pendingSplashTelemetry = 0;
-	private _lastTelemetryFlush = 0;
 
 	private readonly _onResize = () => this._resizeCanvas();
 	private readonly _onScroll = () => this._syncColliders();
@@ -114,67 +156,72 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 		this._pointerActive = false;
 	};
 	private readonly _onPointerDown = (e: PointerEvent) => {
-		if (this.rainSettings.mode() === 'off') return;
+		if (this._rafId === null) return;
 		this._spawnSplash(e.clientX, e.clientY, 8, true);
 	};
 
 	constructor() {
+		const destroyRef = inject(DestroyRef);
+
 		this._router.events.pipe(takeUntilDestroyed()).subscribe((evt) => {
-			if (evt instanceof NavigationEnd) {
+			if (evt instanceof NavigationEnd && this._ctx) {
 				requestAnimationFrame(() => this._syncColliders());
 			}
 		});
 
-		effect(() => {
-			const mode = this.rainSettings.mode();
-			if (mode === 'off') {
-				this._drops = [];
-				this._splashes = [];
-				this._drips = [];
-				if (this._ctx) {
-					this._ctx.clearRect(0, 0, this._width, this._height);
-				}
-			} else if (this._ctx) {
-				this._syncColliders();
-				this._ensureDropCount();
-			}
-		});
-	}
+		// The canvas only exists in the browser; prerendering skips all of this
+		afterNextRender(() => {
+			this._ctx = this._canvasRef().nativeElement.getContext('2d');
+			if (!this._ctx) return;
+			this._palette = readPalette();
 
-	ngAfterViewInit(): void {
-		const canvas = this.canvasRef.nativeElement;
-		this._ctx = canvas.getContext('2d');
-		if (!this._ctx) return;
-
-		this._resizeCanvas();
-		this._syncColliders();
-		this._ensureDropCount(true);
-
-		this._ngZone.runOutsideAngular(() => {
 			window.addEventListener('resize', this._onResize, { passive: true });
 			window.addEventListener('scroll', this._onScroll, { passive: true });
 			window.addEventListener('pointermove', this._onPointerMove, { passive: true });
 			window.addEventListener('pointerleave', this._onPointerLeave, { passive: true });
 			window.addEventListener('pointerdown', this._onPointerDown, { passive: true });
+			this._resizeCanvas();
+			this._ready.set(true);
 
-			this._lastFrameTime = performance.now();
-			this._rafId = requestAnimationFrame(this._tick);
+			destroyRef.onDestroy(() => {
+				this._stop();
+				window.removeEventListener('resize', this._onResize);
+				window.removeEventListener('scroll', this._onScroll);
+				window.removeEventListener('pointermove', this._onPointerMove);
+				window.removeEventListener('pointerleave', this._onPointerLeave);
+				window.removeEventListener('pointerdown', this._onPointerDown);
+			});
+		});
+
+		effect(() => {
+			if (!this._ready()) return;
+			const off = this.rainSettings.mode() === 'off';
+			untracked(() => (off ? this._stop() : this._start()));
 		});
 	}
 
-	ngOnDestroy(): void {
+	private _start(): void {
+		this._syncColliders();
+		this._ensureDropCount(this._rafId === null);
+		if (this._rafId === null) {
+			this._lastFrameTime = performance.now();
+			this._rafId = requestAnimationFrame(this._tick);
+		}
+	}
+
+	private _stop(): void {
 		if (this._rafId !== null) {
 			cancelAnimationFrame(this._rafId);
+			this._rafId = null;
 		}
-		window.removeEventListener('resize', this._onResize);
-		window.removeEventListener('scroll', this._onScroll);
-		window.removeEventListener('pointermove', this._onPointerMove);
-		window.removeEventListener('pointerleave', this._onPointerLeave);
-		window.removeEventListener('pointerdown', this._onPointerDown);
+		this._drops = [];
+		this._splashes = [];
+		this._drips = [];
+		this._ctx?.clearRect(0, 0, this._width, this._height);
 	}
 
 	private _resizeCanvas(): void {
-		const canvas = this.canvasRef.nativeElement;
+		const canvas = this._canvasRef().nativeElement;
 		this._width = window.innerWidth;
 		this._height = window.innerHeight;
 		canvas.width = this._width;
@@ -259,9 +306,8 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 	}
 
 	private _spawnSplash(x: number, y: number, count: number, includeHot = false): void {
-		const maxParticles = 240;
 		for (let i = 0; i < count; i++) {
-			if (this._splashes.length >= maxParticles) break;
+			if (this._splashes.length >= this._maxSplashes) break;
 			const angle = -Math.PI * (0.15 + Math.random() * 0.7);
 			const speed = 55 + Math.random() * 135;
 			this._splashes.push({
@@ -275,11 +321,10 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 				hot: includeHot && i === 0,
 			});
 		}
-		this._pendingSplashTelemetry += 1;
 	}
 
 	private _spawnSideSplash(x: number, y: number): void {
-		if (this._splashes.length >= 240) return;
+		if (this._splashes.length >= this._maxSplashes) return;
 		for (let i = 0; i < 3; i++) {
 			this._splashes.push({
 				x: x - 2,
@@ -292,7 +337,6 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 				hot: i === 0,
 			});
 		}
-		this._pendingSplashTelemetry += 1;
 	}
 
 	private _maybeSpawnEdgeDrip(x: number, collider: ColliderRect): void {
@@ -317,9 +361,6 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 	private readonly _tick = (now: number) => {
 		this._rafId = requestAnimationFrame(this._tick);
 
-		const mode = this.rainSettings.mode();
-		if (mode === 'off' || !this._ctx) return;
-
 		const dt = Math.min(0.05, Math.max(0.001, (now - this._lastFrameTime) / 1000));
 		this._lastFrameTime = now;
 
@@ -331,14 +372,6 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 		this._ensureDropCount();
 		this._updatePhysics(dt);
 		this._render();
-
-		// Flush splash count to Angular signal periodically so HUD stays smooth
-		if (this._pendingSplashTelemetry > 0 && now - this._lastTelemetryFlush > 450) {
-			const delta = this._pendingSplashTelemetry;
-			this._pendingSplashTelemetry = 0;
-			this._lastTelemetryFlush = now;
-			this._ngZone.run(() => this.rainSettings.addSplashes(delta));
-		}
 	};
 
 	private _updatePhysics(dt: number): void {
@@ -436,7 +469,7 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 
 			if (reachedCorner || drip.life > 1.2) {
 				// Drop falls off the sharp corner as a bright droplet!
-				if (reachedCorner && this._splashes.length < 240) {
+				if (reachedCorner && this._splashes.length < this._maxSplashes) {
 					this._splashes.push({
 						x: drip.targetX,
 						y: drip.y + 3,
@@ -473,6 +506,7 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 
 	private _render(): void {
 		const ctx = this._ctx!;
+		const palette = this._palette!;
 		ctx.clearRect(0, 0, this._width, this._height);
 
 		const px = this._pixelSize;
@@ -495,11 +529,11 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 				if (this._isInsideAnyCollider(segX, segY)) continue;
 
 				if (s === 0) {
-					ctx.fillStyle = d.bright ? '#ff5967' : '#e62e3d';
+					ctx.fillStyle = d.bright ? palette.headBright : palette.head;
 				} else if (s === 1) {
-					ctx.fillStyle = d.bright ? '#d62839' : '#a81d2a';
+					ctx.fillStyle = d.bright ? palette.bodyBright : palette.body;
 				} else {
-					ctx.fillStyle = 'rgba(143, 22, 34, 0.55)';
+					ctx.fillStyle = palette.tail;
 				}
 				ctx.fillRect(segX, segY, d.width, px);
 			}
@@ -508,7 +542,7 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 		// Draw edge-running droplets sliding to card corners
 		for (let i = 0; i < this._drips.length; i++) {
 			const drip = this._drips[i];
-			ctx.fillStyle = '#ff4757';
+			ctx.fillStyle = palette.drip;
 			ctx.fillRect(this._snap(drip.x), this._snap(drip.y), px + 1, px);
 		}
 
@@ -518,11 +552,11 @@ export class PixelRainComponent implements AfterViewInit, OnDestroy {
 			if (this._isInsideAnyCollider(p.x, p.y - 2)) continue;
 			const alpha = Math.max(0, 1 - p.life / p.maxLife);
 			if (p.hot && alpha > 0.55) {
-				ctx.fillStyle = `rgba(255, 205, 210, ${alpha.toFixed(2)})`;
+				ctx.fillStyle = rgba(palette.splashHot, alpha);
 			} else if (alpha > 0.45) {
-				ctx.fillStyle = `rgba(255, 71, 87, ${alpha.toFixed(2)})`;
+				ctx.fillStyle = rgba(palette.splash, alpha);
 			} else {
-				ctx.fillStyle = `rgba(180, 28, 42, ${alpha.toFixed(2)})`;
+				ctx.fillStyle = rgba(palette.splashFade, alpha);
 			}
 			ctx.fillRect(this._snap(p.x), this._snap(p.y), p.size, p.size);
 		}

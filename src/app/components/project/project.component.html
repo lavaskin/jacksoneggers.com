@@ -1,102 +1,75 @@
-<article
-	class="container project-card"
-	[class.highlighted]="highlighted()"
-	[id]="'p' + project().id"
-	data-rain-collider>
-
-	<!-- Top Telemetry Strip -->
+<article class="container project-card" data-rain-collider>
 	<div class="card-meta">
-		<div class="card-meta__left">
-			<span class="mono-meta">{{ project().year }}</span>
-			<span class="meta-label meta-category">{{ project().category }}</span>
-		</div>
-
-		@if (project().relevantExperience !== undefined) {
-			<button
-				type="button"
-				class="exp-badge"
-				(click)="onExperienceTap()"
-				[title]="'Filter projects by ' + getExperienceName()">
-				<i class="fas fa-briefcase" aria-hidden="true"></i>
-				<span>{{ getExperienceName() }}</span>
-			</button>
-		}
+		<span class="meta">{{ project().year }} · {{ project().category }}</span>
+		<button
+			type="button"
+			class="chip"
+			(click)="experienceClick.emit(project().experience)"
+			[title]="'Show only ' + experience().shortName + ' projects'">
+			<app-icon name="briefcase" />
+			<span>{{ experience().shortName }}</span>
+		</button>
 	</div>
 
-	<!-- Title & Tagline -->
 	<div class="card-heading">
-		<h2>
-			<a [routerLink]="['/projects', project().slug]">{{ project().title }}</a>
-		</h2>
+		<h2><a [routerLink]="['/projects', project().id]">{{ project().title }}</a></h2>
 		<p class="card-tagline">{{ project().tagline }}</p>
 	</div>
 
 	<p class="card-desc">{{ project().description }}</p>
 
-	<!-- Visual Media: Screenshot Strip OR Architecture Layers -->
-	@if (project().images && project().images!.length > 0) {
+	@if (project().images?.length) {
 		<div class="thumb-strip" [class.thumb-strip--single]="project().images!.length === 1">
 			@for (img of project().images!; track img; let idx = $index) {
 				<button
 					type="button"
 					class="thumb-btn"
-					(click)="openImage(idx)"
-					[attr.aria-label]="'Open ' + project().title + ' screenshot ' + (idx + 1)">
-					<img [src]="img" [alt]="project().title + ' screenshot ' + (idx + 1)" loading="lazy" />
+					(click)="imageClick.emit(idx)"
+					[attr.aria-label]="'View ' + project().title + ' screenshot ' + (idx + 1)">
+					<img [src]="img" alt="" loading="lazy" decoding="async" />
 				</button>
 			}
 		</div>
-	} @else if (project().architecture && project().architecture!.length > 0) {
-		<div class="arch-preview" aria-label="System architecture">
+	} @else if (project().architecture?.length) {
+		<div class="arch-preview" aria-label="Architecture">
 			@for (node of project().architecture!; track node.layer) {
 				<div class="arch-node">
-					<span class="meta-label arch-node__layer">{{ node.layer }}</span>
+					<span class="label">{{ node.layer }}</span>
 					<span class="arch-node__tech">{{ node.tech }}</span>
 				</div>
 			}
 		</div>
 	}
 
-	<!-- Interactive Skill Chips -->
 	<div class="chip-list">
 		@for (s of project().skills; track s) {
 			<button
 				type="button"
-				class="chip-btn"
-				(click)="onSkillTap(s)"
-				[attr.aria-pressed]="isSkillActive(s)"
-				[title]="'Toggle filter: ' + s">
-				<app-chip [text]="s" [active]="isSkillActive(s)" [interactive]="true"></app-chip>
+				class="chip"
+				[class.chip--active]="activeSkills().has(s)"
+				(click)="skillClick.emit(s)"
+				[attr.aria-pressed]="activeSkills().has(s)"
+				[title]="'Filter by ' + s">
+				{{ s }}
 			</button>
 		}
 	</div>
 
-	<!-- Footer Links & Dossier Button -->
 	<div class="card-footer">
 		<div class="ext-links">
 			@for (l of project().links ?? []; track l.href) {
 				<a [href]="l.href" target="_blank" rel="noopener" class="ext-link">
 					@if (l.icon) {
-						<i [class]="l.icon" aria-hidden="true"></i>
+						<app-icon [name]="l.icon" />
 					}
 					<span>{{ l.title }}</span>
 				</a>
 			}
 		</div>
 
-		<a [routerLink]="['/projects', project().slug]" class="btn">
-			<span>OPEN DOSSIER</span>
-			<i class="fas fa-arrow-right" aria-hidden="true"></i>
+		<a [routerLink]="['/projects', project().id]" class="btn">
+			<span>View project</span>
+			<app-icon name="arrow-right" />
 		</a>
 	</div>
 </article>
-
-<!-- Shared Image Lightbox Modal -->
-<app-lightbox
-	[title]="project().title"
-	[images]="project().images ?? []"
-	[activeIndex]="modalImage()"
-	(activeIndexChange)="modalImage.set($event)"
-	[show]="showModal()"
-	(showChange)="showModal.set($event)">
-</app-lightbox>

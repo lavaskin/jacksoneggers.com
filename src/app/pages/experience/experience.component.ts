@@ -1,39 +1,30 @@
-import { Component, AfterViewInit, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import experiencesData from '../../data/experience.data';
 import { ExperienceItemComponent } from '../../components/experience-item/experience-item.component';
+import { IconComponent } from '../../components/icon/icon.component';
+import { CONTACT } from '../../data/contact';
+import experiences from '../../data/experience.data';
+import { PageMetaService } from '../../services/page-meta.service';
 
 @Component({
 	selector: 'app-experience-page',
 	templateUrl: './experience.component.html',
 	styleUrls: ['./experience.component.css'],
-	imports: [ExperienceItemComponent],
+	imports: [ExperienceItemComponent, IconComponent],
 })
-export class ExperienceComponent implements AfterViewInit {
-	public readonly experiences = experiencesData;
-	public readonly highlightedExperience = signal<number | undefined>(undefined);
+export class ExperienceComponent {
+	public readonly experiences = experiences;
+	public readonly contact = CONTACT;
 
-	private readonly _route = inject(ActivatedRoute);
+	/** The entry linked to with /experience#id; the router scrolls to it */
+	public readonly highlighted = toSignal(inject(ActivatedRoute).fragment);
 
 	constructor() {
-		this._route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-			const eid = params.get('id');
-			if (eid === null || isNaN(parseInt(eid, 10))) {
-				this.highlightedExperience.set(undefined);
-				return;
-			}
-			this.highlightedExperience.set(parseInt(eid, 10));
+		inject(PageMetaService).set({
+			title: 'Experience',
+			description: 'Where Jackson Eggers has worked, what he did there and the projects that came out of it.',
+			path: '/experience',
 		});
-	}
-
-	ngAfterViewInit(): void {
-		const eid = this._route.snapshot.paramMap.get('id');
-		if (eid !== null && !isNaN(parseInt(eid, 10))) {
-			setTimeout(() => {
-				const element = document.getElementById(`e${eid}`);
-				if (element) element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-			});
-		}
 	}
 }

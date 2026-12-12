@@ -1,7 +1,8 @@
 <article
 	class="container exp-card"
-	[id]="'e' + experience().id"
+	[id]="experience().id"
 	[class.highlighted]="highlighted()"
+	tabindex="-1"
 	data-rain-collider>
 
 	<div class="exp-head">
@@ -10,68 +11,56 @@
 				@if (experience().link) {
 					<a [href]="experience().link" target="_blank" rel="noopener">
 						{{ experience().place }}
-						<i class="fas fa-arrow-up-right-from-square ext-icon" aria-hidden="true"></i>
+						<app-icon name="external" class="ext-icon" />
 					</a>
 				} @else {
-					<span>{{ experience().place }}</span>
+					{{ experience().place }}
 				}
 			</h2>
 			<p class="exp-position">{{ experience().position }}</p>
 		</div>
 
-		<span class="exp-dates">
-			<i class="fas fa-calendar" aria-hidden="true"></i>
-			{{ experience().start }} – {{ experience().end }}
-		</span>
+		<p class="exp-dates">
+			<span>{{ dates() }}</span>
+			<span class="exp-dates__duration">{{ duration() }}</span>
+		</p>
 	</div>
 
-	<p class="exp-desc">{{ experience().description }}</p>
+	<p class="exp-summary">{{ experience().summary }}</p>
 
-	<!-- Linked Projects Showcase -->
-	@if (getLinkedProjects().length > 0 && !extraLink()) {
+	@if (experience().highlights.length > 0) {
+		<ul class="bullet-list">
+			@for (h of experience().highlights; track h) {
+				<li>{{ h }}</li>
+			}
+		</ul>
+	}
+
+	@if (projects().length > 0) {
 		<div class="exp-projects">
 			<div class="exp-projects__head">
-				<span class="meta-label exp-projects__label">
-					<i class="fas fa-cubes" aria-hidden="true"></i>
-					{{ getLinkedProjects().length === 1 ? 'PROJECT' : 'PROJECTS' }} ({{ getLinkedProjects().length }})
-				</span>
-				<a
-					[routerLink]="['/projects']"
-					[queryParams]="{ exp: experience().id }"
-					class="meta-label filter-jump">
-					<span>VIEW IN FILTER MATRIX</span>
-					<i class="fas fa-arrow-right" aria-hidden="true"></i>
-				</a>
+				<span class="label">{{ projects().length === 1 ? 'Project' : 'Projects' }}</span>
+				@if (projects().length > 1) {
+					<a [routerLink]="['/projects']" [queryParams]="{ exp: experience().id }" class="label">
+						Show these on the projects page <app-icon name="arrow-right" />
+					</a>
+				}
 			</div>
 
-			<div class="exp-projects__list">
-				@for (proj of getLinkedProjects(); track proj.id) {
-					<a [routerLink]="['/projects', proj.slug]" class="proj-pill">
-						<span class="proj-pill__title">{{ proj.title }}</span>
-						<span class="proj-pill__year">{{ proj.year }}</span>
+			<div class="chip-list">
+				@for (p of projects(); track p.id) {
+					<a [routerLink]="['/projects', p.id]" class="chip chip--lg">
+						<span>{{ p.title }}</span>
+						<span class="exp-projects__year">{{ p.year }}</span>
 					</a>
 				}
 			</div>
 		</div>
 	}
 
-	<!-- Interactive Skill Chips -->
-	@if ((experience().skills?.length ?? 0) > 0) {
-		<div class="exp-skills">
-			@for (s of experience().skills ?? []; track s) {
-				<a [routerLink]="['/projects']" [queryParams]="{ skills: s }" class="skill-link" [title]="'Filter projects by ' + s">
-					<app-chip [text]="s" [interactive]="true" [active]="highlighted()"></app-chip>
-				</a>
-			}
-		</div>
-	}
-
-	@if (extraLink()) {
-		<div class="exp-footer">
-			<a [routerLink]="extraLink()" class="btn">
-				<span>VIEW EXPERIENCE</span>
-				<i class="fas fa-arrow-right" aria-hidden="true"></i>
-			</a>
-		</div>
-	}
+	<div class="chip-list">
+		@for (s of experience().skills; track s) {
+			<a [routerLink]="['/projects']" [queryParams]="{ skills: s }" class="chip" [title]="'Projects using ' + s">{{ s }}</a>
+		}
+	</div>
 </article>

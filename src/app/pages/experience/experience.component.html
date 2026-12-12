@@ -1,34 +1,24 @@
 <div class="page">
 	<header class="page-header">
-		<span class="page-header__eyebrow">// CAREER LOG // {{ experiences.length }} ENTRIES</span>
 		<div class="page-header__title-row">
 			<h1>Experience</h1>
-			<a href="assets/resume.pdf" target="_blank" rel="noopener" class="btn btn--primary">
-				<i class="fas fa-file-pdf" aria-hidden="true"></i>
-				<span>DOWNLOAD RESUME</span>
-				<i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+			<a [href]="contact.resume" target="_blank" rel="noopener" class="btn btn--primary">
+				<app-icon name="pdf" />
+				<span>Resume</span>
 			</a>
 		</div>
-		<p class="page-header__subtitle">
-			Click any linked project to inspect its full dossier, or click any skill chip to jump straight into the
-			project filter matrix.
-		</p>
+		<p class="page-header__subtitle">Where I've worked, what I did there, and the projects that came out of it.</p>
 	</header>
 
-	<section class="timeline" aria-label="Career timeline">
-		@for (e of experiences; track e.id; let idx = $index) {
+	<section class="timeline" aria-label="Experience">
+		@for (e of experiences; track e.id) {
 			<div class="timeline-row">
 				<div class="timeline-rail" aria-hidden="true">
-					<span class="timeline-node" [class.timeline-node--active]="highlightedExperience() === e.id || idx === 0"></span>
+					<span class="timeline-node" [class.timeline-node--current]="e.end === null"></span>
 					<span class="timeline-line"></span>
 				</div>
 
-				<div class="timeline-card">
-					<app-experience-item
-						[experience]="e"
-						[highlighted]="highlightedExperience() === e.id">
-					</app-experience-item>
-				</div>
+				<app-experience-item class="timeline-card" [experience]="e" [highlighted]="highlighted() === e.id" />
 			</div>
 		}
 	</section>

@@ -13,7 +13,6 @@ export class RainSettingsService {
 	public readonly mode = signal<RainMode>(this._prefersReducedMotion ? 'off' : 'drizzle');
 	public readonly wind = signal<boolean>(true);
 	public readonly scanlines = signal<boolean>(!this._prefersReducedMotion);
-	public readonly splashCount = signal<number>(0);
 
 	public cycleMode(): void {
 		this.mode.update((current) => {
@@ -29,10 +28,5 @@ export class RainSettingsService {
 
 	public toggleScanlines(): void {
 		this.scanlines.update((v) => !v);
-	}
-
-	public addSplashes(count: number): void {
-		if (count <= 0) return;
-		this.splashCount.update((n) => n + count);
 	}
 }

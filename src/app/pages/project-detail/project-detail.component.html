@@ -1,91 +1,83 @@
 <div class="page">
 	@if (project(); as p) {
-		<!-- Top Navigation Strip -->
-		<nav class="dossier-nav" aria-label="Project navigation">
+		<nav class="detail-nav" aria-label="Projects">
 			<a routerLink="/projects" class="btn btn--ghost">
-				<i class="fas fa-arrow-left" aria-hidden="true"></i>
-				<span>ALL PROJECTS</span>
+				<app-icon name="arrow-left" />
+				<span>All projects</span>
 			</a>
 
-			<div class="dossier-nav__pager">
+			<div class="btn-row">
 				@if (neighbors().prev; as prev) {
-					<a [routerLink]="['/projects', prev.slug]" class="btn btn--ghost" [title]="prev.title">
-						<i class="fas fa-chevron-left" aria-hidden="true"></i>
-						<span>PREV</span>
+					<a [routerLink]="['/projects', prev.id]" class="btn btn--ghost" [title]="prev.title">
+						<app-icon name="chevron-left" />
+						<span>Previous</span>
 					</a>
 				}
 				@if (neighbors().next; as next) {
-					<a [routerLink]="['/projects', next.slug]" class="btn btn--ghost" [title]="next.title">
-						<span>NEXT</span>
-						<i class="fas fa-chevron-right" aria-hidden="true"></i>
+					<a [routerLink]="['/projects', next.id]" class="btn btn--ghost" [title]="next.title">
+						<span>Next</span>
+						<app-icon name="chevron-right" />
 					</a>
 				}
 			</div>
 		</nav>
 
-		<!-- Dossier Header -->
-		<section class="container dossier-hero" data-rain-collider>
-			<div class="dossier-hero__meta">
-				<span class="pixel-tag">{{ p.category }}</span>
-				<span class="mono-meta"><i class="fas fa-calendar" aria-hidden="true"></i> {{ p.year }}</span>
-				<span class="mono-meta"><i class="fas fa-id-badge" aria-hidden="true"></i> {{ p.role }}</span>
+		<section class="container detail-hero" data-rain-collider>
+			<div class="detail-hero__meta">
+				<span class="chip">{{ p.category }}</span>
+				<span class="meta">{{ p.year }}</span>
+				<span class="meta">{{ p.role }}</span>
 			</div>
 
-			<h1 class="dossier-hero__title">{{ p.title }}</h1>
-			<p class="dossier-hero__tagline">{{ p.tagline }}</p>
+			<h1 class="detail-hero__title">{{ p.title }}</h1>
+			<p class="detail-hero__tagline">{{ p.tagline }}</p>
 
-			<div class="dossier-hero__actions">
-				@for (l of p.links ?? []; track l.href) {
-					<a [href]="l.href" target="_blank" rel="noopener" class="btn btn--primary">
+			<div class="btn-row">
+				@for (l of p.links ?? []; track l.href; let first = $first) {
+					<a [href]="l.href" target="_blank" rel="noopener" class="btn" [class.btn--primary]="first">
 						@if (l.icon) {
-							<i [class]="l.icon" aria-hidden="true"></i>
+							<app-icon [name]="l.icon" />
 						}
 						<span>{{ l.title }}</span>
-						<i class="fas fa-arrow-up-right-from-square ext-icon" aria-hidden="true"></i>
+						<app-icon name="external" />
 					</a>
 				}
 
 				@if (experience(); as exp) {
-					<a [routerLink]="['/experience', exp.id]" class="btn">
-						<i class="fas fa-briefcase" aria-hidden="true"></i>
-						<span>{{ exp.shortName }}</span>
-					</a>
-					<a [routerLink]="['/projects']" [queryParams]="{ exp: exp.id }" class="btn btn--ghost">
-						<i class="fas fa-filter" aria-hidden="true"></i>
-						<span>MORE FROM {{ exp.shortName }}</span>
+					<a routerLink="/experience" [fragment]="exp.id" class="btn btn--ghost">
+						<app-icon name="briefcase" />
+						<span>{{ exp.kind === 'independent' ? 'Independent project' : exp.place }}</span>
 					</a>
 				}
 			</div>
 		</section>
 
-		<!-- Screenshot Showcase (if available) -->
-		@if (p.images && p.images.length > 0) {
-			<section class="container gallery-panel" data-rain-collider>
+		@if (p.images?.length) {
+			<section class="container gallery" aria-label="Screenshots" data-rain-collider>
 				<div class="panel-head">
-					<span class="pixel-tag"><i class="fas fa-image" aria-hidden="true"></i> SCREENSHOTS</span>
-					<span class="mono-meta">{{ activeImage() + 1 }} / {{ p.images.length }} // CLICK TO EXPAND</span>
+					<h2 class="label">Screenshots</h2>
+					<span class="meta">{{ activeImage() + 1 }} / {{ p.images!.length }}</span>
 				</div>
 
-				<div class="gallery-stage">
-					<button
-						type="button"
-						class="stage-btn"
-						(click)="showModal.set(true)"
-						[attr.aria-label]="'Open full-screen view of ' + p.title">
-						<img [src]="p.images[activeImage()]" [alt]="p.title + ' screenshot ' + (activeImage() + 1)" />
-					</button>
-				</div>
+				<button
+					type="button"
+					class="gallery__stage"
+					(click)="showLightbox.set(true)"
+					[attr.aria-label]="'View ' + p.title + ' screenshot ' + (activeImage() + 1) + ' full size'">
+					<img [src]="p.images![activeImage()]" alt="" />
+				</button>
 
-				@if (p.images.length > 1) {
-					<div class="gallery-thumbs">
-						@for (img of p.images; track img; let idx = $index) {
+				@if (p.images!.length > 1) {
+					<div class="gallery__thumbs">
+						@for (img of p.images!; track img; let idx = $index) {
 							<button
 								type="button"
-								class="thumb"
-								[class.thumb--active]="activeImage() === idx"
+								class="gallery__thumb"
+								[class.gallery__thumb--active]="activeImage() === idx"
+								[attr.aria-pressed]="activeImage() === idx"
 								(click)="activeImage.set(idx)"
 								[attr.aria-label]="'Show screenshot ' + (idx + 1)">
-								<img [src]="img" [alt]="p.title + ' thumbnail ' + (idx + 1)" />
+								<img [src]="img" alt="" loading="lazy" decoding="async" />
 							</button>
 						}
 					</div>
@@ -93,114 +85,98 @@
 			</section>
 		}
 
-		<!-- Two-Column Case Study Body -->
-		<div class="dossier-grid">
-			<!-- Left: Overview + Highlights -->
-			<section class="container dossier-story" data-rain-collider>
+		<div class="detail-grid">
+			<section class="container detail-story" data-rain-collider>
 				<div class="panel-head">
-					<span class="pixel-tag"><i class="fas fa-file-code" aria-hidden="true"></i> OVERVIEW</span>
+					<h2 class="label">Overview</h2>
 				</div>
 
-				<p class="story-lead">{{ p.description }}</p>
+				<p class="detail-story__lead">{{ p.description }}</p>
 
 				@if (p.overview) {
-					<p class="story-body">{{ p.overview }}</p>
+					<p class="detail-story__body">{{ p.overview }}</p>
 				}
 
-				<div class="highlights-block">
-					<h2>Engineering Highlights</h2>
-					<ul class="highlights-list">
+				<div class="detail-story__highlights">
+					<h2 class="label">Highlights</h2>
+					<ul class="bullet-list">
 						@for (item of p.highlights; track item) {
-							<li>
-								<span class="bullet" aria-hidden="true">&gt;</span>
-								<span>{{ item }}</span>
-							</li>
+							<li>{{ item }}</li>
 						}
 					</ul>
 				</div>
 			</section>
 
-			<!-- Right: Architecture Stack + Skills -->
-			<aside class="dossier-sidebar">
-				@if (p.architecture && p.architecture.length > 0) {
-					<section class="container arch-panel" data-rain-collider>
+			<aside class="detail-sidebar">
+				@if (p.architecture?.length) {
+					<section class="container" data-rain-collider>
 						<div class="panel-head">
-							<span class="pixel-tag"><i class="fas fa-layer-group" aria-hidden="true"></i> ARCHITECTURE</span>
+							<h2 class="label">Architecture</h2>
 						</div>
 
 						<div class="arch-stack">
-							@for (node of p.architecture; track node.layer; let last = $last) {
+							@for (node of p.architecture!; track node.layer; let last = $last) {
 								<div class="arch-box">
 									<div class="arch-box__top">
-										<span class="meta-label">{{ node.layer }}</span>
+										<span class="label">{{ node.layer }}</span>
 										<span class="arch-box__tech">{{ node.tech }}</span>
 									</div>
 									<p class="arch-box__detail">{{ node.detail }}</p>
 								</div>
 								@if (!last) {
-									<div class="arch-connector" aria-hidden="true">
-										<i class="fas fa-caret-down"></i>
-									</div>
+									<app-icon name="caret-down" class="arch-connector" />
 								}
 							}
 						</div>
 					</section>
 				}
 
-				<section class="container skills-panel" data-rain-collider>
+				<section class="container" data-rain-collider>
 					<div class="panel-head">
-						<span class="pixel-tag"><i class="fas fa-code" aria-hidden="true"></i> TECH STACK</span>
+						<h2 class="label">Tech stack</h2>
 					</div>
-					<p class="mono-meta skills-hint">Click any technology to filter projects using it:</p>
-					<div class="skills-wrap">
+					<p class="meta skills-hint">Click a skill to see other projects that use it.</p>
+					<div class="chip-list">
 						@for (s of p.skills; track s) {
-							<a [routerLink]="['/projects']" [queryParams]="{ skills: s }" class="skill-link">
-								<app-chip [text]="s" [interactive]="true"></app-chip>
-							</a>
+							<a [routerLink]="['/projects']" [queryParams]="{ skills: s }" class="chip chip--lg">{{ s }}</a>
 						}
 					</div>
 				</section>
 			</aside>
 		</div>
 
-		<!-- Related Projects -->
 		@if (relatedProjects().length > 0) {
-			<section class="related-section">
-				<div class="related-head">
-					<span class="pixel-tag"><i class="fas fa-diagram-next" aria-hidden="true"></i> RELATED BUILDS</span>
-					<h2>Connected Projects</h2>
+			<section class="related" aria-labelledby="related-heading">
+				<div class="section-head">
+					<h2 id="related-heading">Related projects</h2>
 				</div>
 
-				<div class="related-grid">
+				<div class="grid-3">
 					@for (rel of relatedProjects(); track rel.id) {
-						<a [routerLink]="['/projects', rel.slug]" class="container related-card" data-rain-collider>
-							<span class="mono-meta">{{ rel.year }} // {{ rel.category }}</span>
+						<a [routerLink]="['/projects', rel.id]" class="container container--interactive related-card" data-rain-collider>
+							<span class="meta">{{ rel.year }} · {{ rel.category }}</span>
 							<h3>{{ rel.title }}</h3>
 							<p>{{ rel.tagline }}</p>
-							<span class="meta-label related-card__cta">OPEN DOSSIER <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							<span class="label">View project <app-icon name="arrow-right" /></span>
 						</a>
 					}
 				</div>
 			</section>
 		}
 
-		<!-- Shared Lightbox Modal -->
 		<app-lightbox
 			[title]="p.title"
 			[images]="p.images ?? []"
-			[activeIndex]="activeImage()"
-			(activeIndexChange)="activeImage.set($event)"
-			[show]="showModal()"
-			(showChange)="showModal.set($event)">
-		</app-lightbox>
+			[(index)]="activeImage"
+			[(open)]="showLightbox" />
 	} @else {
 		<section class="container state-panel" data-rain-collider>
-			<span class="pixel-tag"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> ERROR 404</span>
-			<h1>PROJECT NOT FOUND</h1>
-			<p class="mono-meta">That project dossier doesn't exist in the archive.</p>
+			<span class="label"><app-icon name="warning" /> 404</span>
+			<h1>Project not found</h1>
+			<p class="meta">There's no project at this address.</p>
 			<a routerLink="/projects" class="btn btn--primary">
-				<i class="fas fa-arrow-left" aria-hidden="true"></i>
-				<span>RETURN TO PROJECTS</span>
+				<app-icon name="arrow-left" />
+				<span>All projects</span>
 			</a>
 		</section>
 	}

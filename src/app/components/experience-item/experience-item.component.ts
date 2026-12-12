@@ -1,34 +1,21 @@
-import { Component, input, AfterViewInit } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { projectsFor } from '../../data/lookup';
 import Experience from '../../models/experience.model';
-import Project from '../../models/project.model';
-import projectsData from '../../data/projects.data';
-import { ChipComponent } from '../chip/chip.component';
+import { formatDuration, formatRange } from '../../utils/dates';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
 	selector: 'app-experience-item',
 	templateUrl: './experience-item.component.html',
 	styleUrls: ['./experience-item.component.css'],
-	imports: [ChipComponent, RouterLink],
+	imports: [RouterLink, IconComponent],
 })
-export class ExperienceItemComponent implements AfterViewInit {
-	public experience = input.required<Experience>();
-	public highlighted = input(false);
-	public extraLink = input<string>();
+export class ExperienceItemComponent {
+	public readonly experience = input.required<Experience>();
+	public readonly highlighted = input(false);
 
-	ngAfterViewInit(): void {
-		if (this.highlighted()) {
-			setTimeout(() => {
-				const element = document.getElementById(`e${this.experience().id}`);
-				if (element) element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-			});
-		}
-	}
-
-	public getLinkedProjects(): Project[] {
-		const ids = this.experience().relevantProjects ?? [];
-		return ids
-			.map((id) => projectsData.find((p) => p.id === id))
-			.filter((p): p is Project => p !== undefined);
-	}
+	public readonly projects = computed(() => projectsFor(this.experience().id));
+	public readonly dates = computed(() => formatRange(this.experience().start, this.experience().end));
+	public readonly duration = computed(() => formatDuration(this.experience().start, this.experience().end));
 }

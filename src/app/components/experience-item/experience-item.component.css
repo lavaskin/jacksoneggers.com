@@ -4,6 +4,10 @@
 	gap: var(--space-4);
 }
 
+.exp-card:focus {
+	outline: none;
+}
+
 .exp-head {
 	display: flex;
 	flex-wrap: wrap;
@@ -47,26 +51,26 @@
 }
 
 .exp-dates {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--space-1);
 	font-family: var(--font-mono);
 	font-size: var(--text-xs);
-	padding: var(--space-1) var(--space-3);
-	background: var(--color-bg);
-	border: 1px solid var(--color-border-strong);
-	color: var(--color-text-muted);
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
+	color: var(--color-text);
 	white-space: nowrap;
 }
 
-.exp-dates i {
-	color: var(--color-accent);
+.exp-dates__duration {
+	color: var(--color-text-muted);
 }
 
-.exp-desc {
+.exp-summary {
 	color: var(--color-text);
-	font-size: var(--text-base);
-	line-height: 1.65;
+}
+
+.bullet-list {
+	color: var(--color-text-muted);
 }
 
 .exp-projects {
@@ -86,70 +90,20 @@
 	gap: var(--space-2);
 }
 
-.exp-projects__label {
+.exp-projects__head .label:first-child {
 	color: var(--color-text-muted);
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
 }
 
-.exp-projects__label i {
-	color: var(--color-accent);
-}
-
-.filter-jump {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1);
-}
-
-.exp-projects__list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2);
-}
-
-.proj-pill {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-2) var(--space-3);
-	background: var(--color-surface);
-	border: 1px solid var(--color-border-strong);
-	color: var(--color-text);
-	font-family: var(--font-mono);
-	font-size: var(--text-xs);
-	transition:
-		border-color var(--duration-fast) var(--ease-step),
-		background-color var(--duration-fast) var(--ease-step),
-		color var(--duration-fast) var(--ease-step),
-		transform var(--duration-fast) var(--ease-step);
-}
-
-.proj-pill:hover {
-	border-color: var(--color-accent-bright);
-	background: var(--color-accent-muted);
-	color: var(--color-text-bright);
-	transform: translate(-1px, -1px);
-	box-shadow: var(--shadow-pixel-sm);
-}
-
-.proj-pill__year {
-	font-size: var(--text-xs);
+.exp-projects__year {
 	color: var(--color-text-dim);
 }
 
-.proj-pill:hover .proj-pill__year {
+.chip:hover .exp-projects__year {
 	color: var(--color-text);
 }
 
-.exp-skills {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2);
-}
-
-.exp-footer {
-	display: flex;
-	justify-content: flex-end;
+@media screen and (max-width: 640px) {
+	.exp-dates {
+		align-items: flex-start;
+	}
 }

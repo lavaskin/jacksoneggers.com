@@ -1,55 +1,56 @@
 <header class="nav-shell" [class.scrolled]="scrolled()">
 	<div class="nav-inner">
-		<a class="brand" routerLink="/home" aria-label="Jackson Eggers Home">
-			<span class="brand__mark">JE</span>
-			<span class="brand__text">JACKSON.EGGERS</span>
+		<a class="brand" routerLink="/" aria-label="Jackson Eggers, home">
+			<span class="brand__mark display" aria-hidden="true">JE</span>
+			<span class="brand__text display" aria-hidden="true">Jackson Eggers</span>
 		</a>
 
-		<nav class="nav-links" aria-label="Primary navigation">
-			<a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-				<i class="fas fa-terminal" aria-hidden="true"></i>
-				<span>HOME</span>
+		<nav class="nav-links" aria-label="Main">
+			<a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+				<app-icon name="terminal" />
+				<span>Home</span>
 			</a>
-			<a routerLink="/projects" routerLinkActive="active">
-				<i class="fas fa-cubes" aria-hidden="true"></i>
-				<span>PROJECTS</span>
+			<a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">
+				<app-icon name="cubes" />
+				<span>Projects</span>
 			</a>
-			<a routerLink="/experience" routerLinkActive="active">
-				<i class="fas fa-briefcase" aria-hidden="true"></i>
-				<span>EXPERIENCE</span>
+			<a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page">
+				<app-icon name="briefcase" />
+				<span>Experience</span>
 			</a>
 		</nav>
 
-		<div class="hud-controls" aria-label="Visual effects controls">
+		<div class="effects" role="group" aria-label="Visual effects">
 			<button
 				type="button"
-				class="hud-btn"
-				[class.hud-btn--active]="rainSettings.mode() !== 'off'"
+				class="btn btn--ghost btn--sm effects__rain"
+				[attr.aria-pressed]="rainSettings.mode() !== 'off'"
 				(click)="rainSettings.cycleMode()"
-				[attr.title]="'Cycle pixel rain mode (currently ' + rainLabel() + ')'">
-				<i class="fas fa-cloud-showers-heavy" aria-hidden="true"></i>
-				<span>{{ rainLabel() }}</span>
+				[title]="'Pixel rain: ' + rainLabel() + ' (click to change)'">
+				<app-icon name="rain" />
+				<span class="effects__label">{{ rainLabel() }}</span>
+				<span class="sr-only">pixel rain, click to change</span>
 			</button>
 
 			<button
 				type="button"
-				class="hud-btn hud-btn--icon"
-				[class.hud-btn--active]="rainSettings.wind() && rainSettings.mode() !== 'off'"
+				class="btn btn--ghost btn--sm btn--icon"
+				[attr.aria-pressed]="rainSettings.wind() && rainSettings.mode() !== 'off'"
 				[disabled]="rainSettings.mode() === 'off'"
 				(click)="rainSettings.toggleWind()"
-				title="Toggle wind angle">
-				<i class="fas fa-wind" aria-hidden="true"></i>
-				<span class="sr-only">Toggle wind</span>
+				title="Wind">
+				<app-icon name="wind" />
+				<span class="sr-only">Wind</span>
 			</button>
 
 			<button
 				type="button"
-				class="hud-btn hud-btn--icon"
-				[class.hud-btn--active]="rainSettings.scanlines()"
+				class="btn btn--ghost btn--sm btn--icon"
+				[attr.aria-pressed]="rainSettings.scanlines()"
 				(click)="rainSettings.toggleScanlines()"
-				title="Toggle CRT scanlines">
-				<i class="fas fa-tv" aria-hidden="true"></i>
-				<span class="sr-only">Toggle CRT scanlines</span>
+				title="CRT scanlines">
+				<app-icon name="scanlines" />
+				<span class="sr-only">CRT scanlines</span>
 			</button>
 		</div>
 	</div>
