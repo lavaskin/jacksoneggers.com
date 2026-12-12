@@ -11,7 +11,6 @@ import projects from '../../data/projects.data';
 import { SKILL_CATEGORY_MAP, SkillCategory, SkillEnum } from '../../models/enums/skills.enum';
 import Experience, { ExperienceId } from '../../models/experience.model';
 import Project from '../../models/project.model';
-import { PageMetaService } from '../../services/page-meta.service';
 
 interface SkillGroup {
 	category: SkillCategory;
@@ -88,12 +87,6 @@ export class ProjectsComponent {
 	);
 
 	constructor() {
-		inject(PageMetaService).set({
-			title: 'Projects',
-			description: 'Projects Jackson Eggers has built at work and on his own, from healthcare and streaming platforms to self-hosted apps and developer tools.',
-			path: '/projects',
-		});
-
 		this._route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
 			this.selectedExperience.set(findExperience(params.get('exp') ?? '')?.id ?? null);
 

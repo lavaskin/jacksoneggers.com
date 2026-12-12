@@ -15,12 +15,15 @@ export function projectsFor(id: ExperienceId): Project[] {
 	return projects.filter((p) => p.experience === id);
 }
 
-/** Finds a project by its slug, or by the numeric id the old site used */
-export function findProject(param: string): Project | undefined {
-	return projects.find((p) => p.id === param || String(p.legacyId) === param);
+/** Finds an entry by its slug, or by the numeric id the old site used */
+function findBySlugOrLegacyId<T extends { id: string; legacyId?: number }>(list: readonly T[], param: string): T | undefined {
+	return list.find((entry) => entry.id === param || (entry.legacyId !== undefined && String(entry.legacyId) === param));
 }
 
-/** Finds an experience by its slug, or by the numeric id the old site used */
+export function findProject(param: string): Project | undefined {
+	return findBySlugOrLegacyId(projects, param);
+}
+
 export function findExperience(param: string): Experience | undefined {
-	return experiences.find((e) => e.id === param || String(e.legacyId) === param);
+	return findBySlugOrLegacyId(experiences, param);
 }

@@ -5,7 +5,6 @@ import { ExperienceItemComponent } from '../../components/experience-item/experi
 import { IconComponent } from '../../components/icon/icon.component';
 import { CONTACT } from '../../data/contact';
 import experiences from '../../data/experience.data';
-import { PageMetaService } from '../../services/page-meta.service';
 
 @Component({
 	selector: 'app-experience-page',
@@ -19,12 +18,4 @@ export class ExperienceComponent {
 
 	/** The entry linked to with /experience#id; the router scrolls to it */
 	public readonly highlighted = toSignal(inject(ActivatedRoute).fragment);
-
-	constructor() {
-		inject(PageMetaService).set({
-			title: 'Experience',
-			description: 'Where Jackson Eggers has worked, what he did there and the projects that came out of it.',
-			path: '/experience',
-		});
-	}
 }

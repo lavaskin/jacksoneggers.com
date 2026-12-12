@@ -4,8 +4,9 @@ import {
 	provideZonelessChangeDetection,
 } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routing';
+import { PageMetaStrategy } from './services/page-meta.strategy';
 
 export const appConfig: ApplicationConfig = {
 	providers: [
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
 			routes,
 			withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })
 		),
+		{ provide: TitleStrategy, useClass: PageMetaStrategy },
 		provideClientHydration(withEventReplay()),
 	],
 };

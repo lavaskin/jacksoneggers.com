@@ -1,13 +1,12 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { IconComponent } from '../../components/icon/icon.component';
 import { LightboxComponent } from '../../components/lightbox/lightbox.component';
 import { findProject, getExperience } from '../../data/lookup';
 import projects from '../../data/projects.data';
 import Project from '../../models/project.model';
-import { PageMetaService } from '../../services/page-meta.service';
 
 @Component({
 	selector: 'app-project-detail',
@@ -16,16 +15,15 @@ import { PageMetaService } from '../../services/page-meta.service';
 	imports: [RouterLink, IconComponent, LightboxComponent],
 })
 export class ProjectDetailComponent {
-	private readonly _router = inject(Router);
-	private readonly _pageMeta = inject(PageMetaService);
-
 	private readonly _slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug') ?? '')), {
 		initialValue: '',
 	});
 
 	public readonly project = computed(() => findProject(this._slug()) ?? null);
-	public readonly activeImage = signal(0);
-	public readonly showLightbox = signal(false);
+
+	// Both reset when moving to another project
+	public readonly activeImage = linkedSignal({ source: this.project, computation: () => 0 });
+	public readonly showLightbox = linkedSignal({ source: this.project, computation: () => false });
 
 	public readonly experience = computed(() => {
 		const p = this.project();
@@ -60,29 +58,4 @@ export class ProjectDetailComponent {
 			.slice(0, 3)
 			.map((entry) => entry.candidate);
 	});
-
-	constructor() {
-		effect(() => {
-			const p = this.project();
-			this.activeImage.set(0);
-			this.showLightbox.set(false);
-
-			if (!p) {
-				this._pageMeta.set({
-					title: 'Project not found',
-					description: "There's no project at this address.",
-					path: `/projects/${this._slug()}`,
-				});
-				return;
-			}
-
-			// Old links used numeric ids (/projects/9)
-			if (p.id !== this._slug()) {
-				this._router.navigate(['/projects', p.id], { replaceUrl: true });
-				return;
-			}
-
-			this._pageMeta.set({ title: p.title, description: p.tagline, path: `/projects/${p.id}` });
-		});
-	}
 }

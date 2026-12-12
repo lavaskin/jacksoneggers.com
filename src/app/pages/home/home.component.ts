@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../components/icon/icon.component';
 import { TitleCardComponent } from '../../components/title-card/title-card.component';
@@ -8,7 +8,6 @@ import { getExperience } from '../../data/lookup';
 import projects from '../../data/projects.data';
 import { SkillEnum } from '../../models/enums/skills.enum';
 import Project from '../../models/project.model';
-import { PageMetaService } from '../../services/page-meta.service';
 import { formatRange, monthsBetween } from '../../utils/dates';
 
 interface StatTile {
@@ -78,14 +77,6 @@ export class HomeComponent {
 			link: ['/projects'],
 		},
 	];
-
-	constructor() {
-		inject(PageMetaService).set({
-			description:
-				'Jackson Eggers is a full-stack software engineer in San Antonio, TX, building Angular and .NET apps for healthcare, streaming and his own self-hosted platforms.',
-			path: '/',
-		});
-	}
 
 	public experienceName(project: Project): string {
 		return getExperience(project.experience).shortName;
