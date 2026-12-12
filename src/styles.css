@@ -233,7 +233,6 @@ h1,
 }
 
 .section-head h2 {
-	font-family: var(--font-display);
 	font-size: var(--text-xl);
 }
 
@@ -585,6 +584,10 @@ button.chip--active:hover {
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+	/* Scanlines default to off here until the visitor turns them on */
+	.crt-scanlines--auto::after {
+		display: none;
 	}
 	*,
 	*::before,

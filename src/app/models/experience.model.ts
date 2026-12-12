@@ -8,8 +8,8 @@ export type ExperienceKind = 'job' | 'independent' | 'education';
 export default interface Experience extends DateRange {
 	/** Also the URL slug */
 	id: ExperienceId;
-	/** Numeric id the previous version of the site used in its URLs */
-	legacyId: number;
+	/** Numeric id the previous version of the site used in its URLs, for entries it had */
+	legacyId?: number;
 	kind: ExperienceKind;
 	shortName: string;
 

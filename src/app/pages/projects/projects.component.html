@@ -42,10 +42,11 @@
 		</div>
 
 		<div class="filters__toolbar">
-			<label class="search">
+			<div class="search">
 				<app-icon name="search" />
-				<span class="sr-only">Search projects</span>
+				<label for="project-search" class="sr-only">Search projects</label>
 				<input
+					id="project-search"
 					type="search"
 					[value]="searchQuery()"
 					(input)="onSearchInput($event)"
@@ -55,7 +56,7 @@
 						<app-icon name="close" />
 					</button>
 				}
-			</label>
+			</div>
 
 			<button
 				type="button"

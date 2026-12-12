@@ -8,13 +8,13 @@
 
 			<div class="btn-row">
 				@if (neighbors().prev; as prev) {
-					<a [routerLink]="['/projects', prev.id]" class="btn btn--ghost" [title]="prev.title">
+					<a [routerLink]="['/projects', prev.id]" class="btn btn--ghost" [title]="prev.title" [attr.aria-label]="'Previous project: ' + prev.title">
 						<app-icon name="chevron-left" />
 						<span>Previous</span>
 					</a>
 				}
 				@if (neighbors().next; as next) {
-					<a [routerLink]="['/projects', next.id]" class="btn btn--ghost" [title]="next.title">
+					<a [routerLink]="['/projects', next.id]" class="btn btn--ghost" [title]="next.title" [attr.aria-label]="'Next project: ' + next.title">
 						<span>Next</span>
 						<app-icon name="chevron-right" />
 					</a>

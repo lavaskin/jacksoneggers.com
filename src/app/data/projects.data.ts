@@ -44,7 +44,6 @@ const projects: Project[] = [
 	},
 	{
 		id: 'mentor-roulette-tracker',
-		legacyId: 10,
 		title: 'Mentor Roulette Tracker',
 		tagline: 'Full-stack FFXIV duty tracking platform + open-source C# in-game Dalamud plugin',
 		year: '2026',
@@ -222,7 +221,6 @@ const projects: Project[] = [
 	},
 	{
 		id: 'review-clips-creator',
-		legacyId: 11,
 		title: 'Review Clips Creator (rcc)',
 		tagline: '.NET 10 + FFmpeg CLI that auto-slices and renders timed B-roll backdrops with NVENC',
 		year: '2026',
@@ -252,7 +250,6 @@ const projects: Project[] = [
 	},
 	{
 		id: 'quiz-helper',
-		legacyId: 12,
 		title: 'QuizHelper',
 		tagline: 'Real-time multiplayer quiz authoring and live buzzer hosting platform',
 		year: '2026',
@@ -290,7 +287,6 @@ const projects: Project[] = [
 	},
 	{
 		id: 'tierlist-maker',
-		legacyId: 13,
 		title: 'TierlistMaker',
 		tagline: 'Fast Angular tier-list studio designed for comparing variations of ranked items',
 		year: '2026',

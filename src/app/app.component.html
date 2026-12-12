@@ -1,4 +1,7 @@
-<div class="app" [class.crt-scanlines]="effects.scanlines()">
+<div
+	class="app"
+	[class.crt-scanlines]="effects.scanlinesChoice() !== false"
+	[class.crt-scanlines--auto]="effects.scanlinesChoice() === null">
 	<app-pixel-rain />
 	<app-navbar />
 

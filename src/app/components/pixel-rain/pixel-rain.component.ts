@@ -146,7 +146,9 @@ export class PixelRainComponent {
 	private _lastColliderSync = 0;
 
 	private readonly _onResize = () => this._resizeCanvas();
-	private readonly _onScroll = () => this._syncColliders();
+	private readonly _onScroll = () => {
+		if (this._rafId !== null) this._syncColliders();
+	};
 	private readonly _onPointerMove = (e: PointerEvent) => {
 		this._pointerX = e.clientX;
 		this._pointerY = e.clientY;
@@ -164,7 +166,7 @@ export class PixelRainComponent {
 		const destroyRef = inject(DestroyRef);
 
 		this._router.events.pipe(takeUntilDestroyed()).subscribe((evt) => {
-			if (evt instanceof NavigationEnd && this._ctx) {
+			if (evt instanceof NavigationEnd && this._rafId !== null) {
 				requestAnimationFrame(() => this._syncColliders());
 			}
 		});
@@ -229,7 +231,9 @@ export class PixelRainComponent {
 		if (this._ctx) {
 			this._ctx.imageSmoothingEnabled = false;
 		}
-		this._syncColliders();
+		if (this._rafId !== null) {
+			this._syncColliders();
+		}
 	}
 
 	private _syncColliders(): void {

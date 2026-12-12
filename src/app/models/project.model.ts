@@ -34,8 +34,8 @@ export type ProjectCategory =
 export default interface Project {
 	/** Also the URL slug */
 	id: ProjectId;
-	/** Numeric id the previous version of the site used in its URLs */
-	legacyId: number;
+	/** Numeric id the previous version of the site used in its URLs, for entries it had */
+	legacyId?: number;
 
 	title: string;
 	tagline: string;
