@@ -1,0 +1,58 @@
+.timeline {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 1.65rem;
+}
+
+.timeline-row {
+	display: grid;
+	grid-template-columns: 28px 1fr;
+	gap: 1.1rem;
+	align-items: stretch;
+}
+
+.timeline-rail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-top: 1.45rem;
+}
+
+.timeline-node {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	background: var(--color-surface);
+	border: 3px solid var(--color-accent);
+	box-shadow: 2px 2px 0px #000000;
+}
+
+.timeline-node--active {
+	background: var(--color-accent-bright);
+	box-shadow: 0 0 12px var(--color-accent), 2px 2px 0px #000000;
+}
+
+.timeline-line {
+	width: 2px;
+	flex: 1;
+	margin-top: 6px;
+	background: linear-gradient(180deg, var(--color-accent-deep) 0%, var(--color-border) 100%);
+}
+
+.timeline-row:last-child .timeline-line {
+	background: linear-gradient(180deg, var(--color-border-strong) 0%, transparent 100%);
+}
+
+.timeline-card {
+	min-width: 0;
+}
+
+@media screen and (max-width: 768px) {
+	.timeline-row {
+		grid-template-columns: 1fr;
+	}
+	.timeline-rail {
+		display: none;
+	}
+}

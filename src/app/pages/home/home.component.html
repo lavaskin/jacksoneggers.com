@@ -1,34 +1,132 @@
 <div class="page">
-
 	<app-title-card></app-title-card>
 
-	<section class="container info">
-		<h2>About Me</h2>
-
-		<p>
-			I started my programming passion in high school with a class in game development.
-			That interest led me to getting a Bachelor's in Applied Computer Science at <a href="https://oregonstate.edu" target="_blank" tabindex="0">Oregon State University</a> in 2021.
-			After graduating, I started working at a local company to grow my technical skills and learn more about the industry. You can see more about my experience <a routerLink="/experience" tabindex="0">here</a>.
-		</p>
-
-		<p>
-			I enjoy starting up personal projects in my free time relating to things that interest me or my friends, as well as 
-			learning new technologies and languages. I also enjoy playing video games, watching movies, and working on my cars.
-		</p>
+	<!-- Interactive Pixel Telemetry Bar (4 separate rain colliders!) -->
+	<section class="stats-grid" aria-label="Portfolio highlights">
+		@for (s of stats; track s.label) {
+			<a
+				class="stat-tile"
+				[routerLink]="s.route"
+				[queryParams]="s.queryParams"
+				data-rain-collider>
+				<span class="stat-tile__value">{{ s.value }}</span>
+				<span class="stat-tile__label">{{ s.label }}</span>
+				<span class="stat-tile__sub">{{ s.sub }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+			</a>
+		}
 	</section>
 
-	<!-- Most Recent Professional Experience -->
-	<section class="shoutout-box">
-		<app-experience-item [experience]="recentExperience" [extraLink]="'/experience/' + recentExperience.id"></app-experience-item>
+	<!-- About & Interactive Skill Jumpers -->
+	<section class="container about-panel" data-rain-collider>
+		<div class="section-head">
+			<span class="pixel-tag"><i class="fas fa-user-astronaut" aria-hidden="true"></i> ABOUT_ME</span>
+			<span class="mono-meta">OSU '21 // B.S. APPLIED CS (AI TRACK)</span>
+		</div>
 
-		<div class="tagline container"><i class="fas fa-clock"></i> Current Work</div>
+		<div class="about-grid">
+			<div class="about-prose">
+				<p>
+					I started programming in high school with a game development class, which sparked a fascination with
+					building interactive software from scratch. That led me to earn a B.S. in Applied Computer Science
+					at <a href="https://oregonstate.edu" target="_blank" rel="noopener">Oregon State University</a> in 2021.
+				</p>
+				<p>
+					Since graduating, I've shipped multi-platform TV apps, enterprise web platforms, defense simulation
+					tooling, and high-volume healthcare clearinghouse software—while continuing to build self-hosted
+					full-stack ecosystems, Discord bots, game plugins, and developer CLIs in my spare time. Outside of
+					code, I'm usually playing video games, watching movies, or wrenching on my cars.
+				</p>
+			</div>
+
+			<div class="about-skills">
+				<p class="about-skills__label">JUMP TO PROJECTS BY SKILL:</p>
+				<div class="about-skills__list">
+					@for (skill of quickSkills; track skill) {
+						<a [routerLink]="['/projects']" [queryParams]="{ skills: skill }" class="skill-link">
+							<app-chip [text]="skill" [interactive]="true"></app-chip>
+						</a>
+					}
+				</div>
+			</div>
+		</div>
 	</section>
 
-	<!-- Featured Project -->
-	<section class="shoutout-box">
-		<app-project [project]="featuredProject" [extraLink]="'/projects/' + featuredProject.id"></app-project>
+	<!-- Current Role Spotlight -->
+	<section class="container current-role" data-rain-collider>
+		<div class="section-head">
+			<span class="pixel-tag"><i class="fas fa-clock" aria-hidden="true"></i> CURRENT_ROLE</span>
+			<span class="mono-meta">{{ recentExperience.start }} — {{ recentExperience.end }}</span>
+		</div>
 
-		<div class="tagline container"><i class="fas fa-star"></i> Featured Project</div>
+		<div class="current-role__body">
+			<div>
+				<h2 class="current-role__title">
+					{{ recentExperience.place }}
+					<span class="current-role__pos">// {{ recentExperience.position }}</span>
+				</h2>
+				<p class="current-role__desc">{{ recentExperience.description }}</p>
+			</div>
+
+			<div class="current-role__footer">
+				<div class="chip-row">
+					@for (s of recentExperience.skills ?? []; track s) {
+						<a [routerLink]="['/projects']" [queryParams]="{ skills: s }" class="skill-link">
+							<app-chip [text]="s" [interactive]="true"></app-chip>
+						</a>
+					}
+				</div>
+				<a [routerLink]="['/experience', recentExperience.id]" class="btn">
+					<span>FULL TIMELINE</span>
+					<i class="fas fa-arrow-right" aria-hidden="true"></i>
+				</a>
+			</div>
+		</div>
 	</section>
 
+	<!-- Featured Projects Grid -->
+	<section class="featured-section">
+		<div class="featured-header">
+			<div>
+				<span class="pixel-tag"><i class="fas fa-star" aria-hidden="true"></i> FEATURED_BUILDS</span>
+				<h2>Selected Work</h2>
+			</div>
+			<a routerLink="/projects" class="btn btn--primary">
+				<span>EXPLORE ALL {{ stats[0].value }} PROJECTS</span>
+				<i class="fas fa-arrow-right" aria-hidden="true"></i>
+			</a>
+		</div>
+
+		<div class="featured-grid">
+			@for (p of featuredProjects; track p.id) {
+				<article class="container featured-card" data-rain-collider>
+					<div class="featured-card__meta">
+						<span class="mono-meta">{{ p.year }}</span>
+						<span class="featured-card__exp">{{ getExperienceName(p.relevantExperience) }}</span>
+					</div>
+
+					<h3 class="featured-card__title">
+						<a [routerLink]="['/projects', p.slug]">{{ p.title }}</a>
+					</h3>
+
+					<p class="featured-card__tagline">{{ p.tagline }}</p>
+
+					<div class="chip-row">
+						@for (s of p.skills.slice(0, 5); track s) {
+							<app-chip [text]="s"></app-chip>
+						}
+						@if (p.skills.length > 5) {
+							<span class="more-count">+{{ p.skills.length - 5 }}</span>
+						}
+					</div>
+
+					<div class="featured-card__actions">
+						<a [routerLink]="['/projects', p.slug]" class="btn">
+							<span>OPEN DOSSIER</span>
+							<i class="fas fa-arrow-right" aria-hidden="true"></i>
+						</a>
+					</div>
+				</article>
+			}
+		</div>
+	</section>
 </div>

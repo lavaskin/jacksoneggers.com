@@ -1,73 +1,62 @@
 .modal-background {
 	position: fixed;
-	top: 0;
-	left: 0;
-	z-index: 100;
-	height: 100dvh;
-	width: 100vw;
-	overflow: hidden;
-	background-color: rgba(0, 0, 0, 0.7);
+	inset: 0;
+	z-index: 120;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem;
+	background-color: rgba(8, 5, 6, 0.88);
+	backdrop-filter: blur(2px);
 }
 
 .modal-body {
-	padding: 1rem;
-	width: 70%;
-
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+	width: min(980px, 94vw);
+	max-height: 90dvh;
+	overflow: auto;
+	background: var(--color-surface);
+	border: 2px solid var(--color-accent);
+	box-shadow: 6px 6px 0px #000000;
+	padding: 1.25rem;
 }
 
 .modal-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 0.5rem;
+	gap: 1rem;
+	padding-bottom: 0.9rem;
+	margin-bottom: 1rem;
+	border-bottom: 2px solid var(--color-border);
 }
 
 .title {
-	font-size: 1.5rem;
-	font-weight: 500;
-	padding-right: 2rem;
+	font-family: var(--font-pixel);
+	font-size: 1rem;
+	color: var(--color-text);
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.title-prefix {
+	color: var(--color-accent-bright);
 }
 
 .close {
-	font-size: 1.5rem;
-	cursor: pointer;
-	background: none;
-	border: none;
+	padding: 0.35rem 0.6rem;
+	font-size: 0.7rem;
 }
 
-.title, .close {
-	color: #fff;
-	text-shadow: 0 0 0.5rem black;
-}
-
-.close i {
-	transition: 0.25s;
-}
-
-.close i:hover {
-	color: var(--accent-1);
-}
-
-@media screen and (max-width: 1400px) {
-	.modal-body {
-		width: 80%;
-	}
-}
-@media screen and (max-width: 1200px) {
-	.modal-body {
-		width: 90%;
-	}
-}
 @media screen and (max-width: 768px) {
+	.modal-background {
+		padding: 0.75rem;
+	}
 	.modal-body {
-		width: 95%;
-		padding: 0.5rem;
+		width: 100%;
+		padding: 0.9rem;
 	}
 	.title {
-		font-size: 1.25rem;
+		font-size: 0.85rem;
 	}
 }

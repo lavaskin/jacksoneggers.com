@@ -1,46 +1,84 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import experienceData from '../../data/experience.data';
 import projectsData from '../../data/projects.data';
 import { ExperienceIdEnum } from '../../models/enums/experience.enum';
 import { ProjectIdEnum } from '../../models/enums/projects.enum';
+import { SkillEnum } from '../../models/enums/skills.enum';
 import Experience from '../../models/experience.model';
 import Project from '../../models/project.model';
 import { TitleCardComponent } from '../../components/title-card/title-card.component';
-import { ProjectComponent } from '../../components/project/project.component';
-import { ExperienceItemComponent } from '../../components/experience-item/experience-item.component';
+import { ChipComponent } from '../../components/chip/chip.component';
+
+interface StatTile {
+	value: string;
+	label: string;
+	sub: string;
+	route: string;
+	queryParams?: Record<string, string>;
+}
 
 @Component({
-    selector: 'app-home',
-    templateUrl: './home.component.html',
-    styleUrls: ['./home.component.css'],
-    imports: [TitleCardComponent, ProjectComponent, ExperienceItemComponent]
+	selector: 'app-home',
+	templateUrl: './home.component.html',
+	styleUrls: ['./home.component.css'],
+	imports: [TitleCardComponent, ChipComponent, RouterLink],
 })
 export class HomeComponent {
-	public recentExperience: Experience = this.getFeaturedExperience(ExperienceIdEnum.OfficeAlly);
-	public featuredProject: Project = this.getFeaturedProject(ProjectIdEnum.ServiceCenter);
+	public readonly recentExperience: Experience =
+		experienceData.find((e) => e.id === ExperienceIdEnum.OfficeAlly) ?? experienceData[0];
 
-	ngAfterViewInit(): void {
-		const sectionsCollection = document.getElementsByTagName('section') as HTMLCollectionOf<HTMLElement>;
-		const sections = Array.from(sectionsCollection);
-		
-		function fadeInSections(sections: HTMLElement[], index: number) {
-			if (index >= sections.length) return;
-			
-			const section = sections[index];
-			section.classList.add('slide-fade-in');
-			
-			setTimeout(() => fadeInSections(sections, index + 1), 250);
-		}
-		  
-		fadeInSections(sections, 1);
-	}
+	public readonly featuredProjects: Project[] = [
+		projectsData.find((p) => p.id === ProjectIdEnum.ServiceCenter) ?? projectsData[0],
+		projectsData.find((p) => p.id === ProjectIdEnum.MentorRouletteTracker) ?? projectsData[1],
+		projectsData.find((p) => p.id === ProjectIdEnum.Guapish) ?? projectsData[2],
+	];
 
-	private getFeaturedProject(id: ProjectIdEnum): Project {
-		const project = projectsData.find(project => project.id === id);
-		return project ? project : projectsData[0];
-	}
-	private getFeaturedExperience(id: ExperienceIdEnum): Experience {
-		const experience = experienceData.find(experience => experience.id === id);
-		return experience ? experience : experienceData[0];
+	public readonly quickSkills: SkillEnum[] = [
+		SkillEnum.Angular,
+		SkillEnum.Dotnet,
+		SkillEnum.TypeScript,
+		SkillEnum.CSharp,
+		SkillEnum.SQL,
+		SkillEnum.Kubernetes,
+		SkillEnum.TailwindCSS,
+		SkillEnum.Firebase,
+		SkillEnum.Python,
+		SkillEnum.FFmpeg,
+	];
+
+	public readonly stats: StatTile[] = [
+		{
+			value: String(projectsData.length).padStart(2, '0'),
+			label: 'PROJECTS',
+			sub: 'Filter by stack & role',
+			route: '/projects',
+		},
+		{
+			value: String(
+				projectsData.filter((p) => p.relevantExperience === ExperienceIdEnum.Freelance).length
+			).padStart(2, '0'),
+			label: 'SOLO BUILDS',
+			sub: 'Apps, APIs & CLI tools',
+			route: '/projects',
+			queryParams: { exp: String(ExperienceIdEnum.Freelance) },
+		},
+		{
+			value: '04+',
+			label: 'YEARS PRO',
+			sub: 'Enterprise to indie',
+			route: '/experience',
+		},
+		{
+			value: String(new Set(projectsData.flatMap((p) => p.skills)).size).padStart(2, '0'),
+			label: 'TECH STACKS',
+			sub: 'Interactive skill matrix',
+			route: '/projects',
+		},
+	];
+
+	public getExperienceName(id?: ExperienceIdEnum): string {
+		if (id === undefined) return '';
+		return experienceData.find((e) => e.id === id)?.shortName ?? '';
 	}
 }

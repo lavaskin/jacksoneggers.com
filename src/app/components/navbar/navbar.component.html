@@ -1,16 +1,56 @@
-<nav [style.background-color]="color" [style.border-bottom]="border" (click)="scrollToTop()">
-	<ul>
-		<li><a routerLink="/home" routerLinkActive="active" tabindex="0">
-			<i class="fas fa-home"></i>
-			<span> home</span>
-		</a></li>
-		<li><a routerLink="/projects" routerLinkActive="active" tabindex="0">
-			<i class="fas fa-folder"></i>
-			<span> projects</span>
-		</a></li>
-		<li><a routerLink="/experience" routerLinkActive="active" tabindex="0">
-			<i class="fas fa-briefcase"></i> 
-			<span> experience</span>
-		</a></li>
-	</ul>
-</nav>
+<header class="nav-shell" [class.scrolled]="scrolled()">
+	<div class="nav-inner">
+		<a class="brand" routerLink="/home" aria-label="Jackson Eggers Home">
+			<span class="brand__mark">JE</span>
+			<span class="brand__text">JACKSON.EGGERS</span>
+		</a>
+
+		<nav class="nav-links" aria-label="Primary navigation">
+			<a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+				<i class="fas fa-terminal" aria-hidden="true"></i>
+				<span>HOME</span>
+			</a>
+			<a routerLink="/projects" routerLinkActive="active">
+				<i class="fas fa-cubes" aria-hidden="true"></i>
+				<span>PROJECTS</span>
+			</a>
+			<a routerLink="/experience" routerLinkActive="active">
+				<i class="fas fa-microchip" aria-hidden="true"></i>
+				<span>EXPERIENCE</span>
+			</a>
+		</nav>
+
+		<div class="hud-controls" aria-label="Visual effects controls">
+			<button
+				type="button"
+				class="hud-btn"
+				[class.hud-btn--active]="rainSettings.mode() !== 'off'"
+				(click)="rainSettings.cycleMode()"
+				[attr.title]="'Cycle pixel rain mode (currently ' + rainLabel() + ')'">
+				<i class="fas fa-cloud-showers-heavy" aria-hidden="true"></i>
+				<span>{{ rainLabel() }}</span>
+			</button>
+
+			<button
+				type="button"
+				class="hud-btn hud-btn--icon"
+				[class.hud-btn--active]="rainSettings.wind() && rainSettings.mode() !== 'off'"
+				[disabled]="rainSettings.mode() === 'off'"
+				(click)="rainSettings.toggleWind()"
+				title="Toggle wind angle">
+				<i class="fas fa-wind" aria-hidden="true"></i>
+				<span class="sr-only">Toggle wind</span>
+			</button>
+
+			<button
+				type="button"
+				class="hud-btn hud-btn--icon"
+				[class.hud-btn--active]="rainSettings.scanlines()"
+				(click)="rainSettings.toggleScanlines()"
+				title="Toggle CRT scanlines">
+				<i class="fas fa-tv" aria-hidden="true"></i>
+				<span class="sr-only">Toggle CRT scanlines</span>
+			</button>
+		</div>
+	</div>
+</header>

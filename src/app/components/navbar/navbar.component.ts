@@ -1,43 +1,36 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, DestroyRef, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-
-const SCROLL_EVENT_KEY = 'scroll';
+import { RainSettingsService } from '../../services/rain-settings.service';
 
 @Component({
-    selector: 'app-navbar',
-    templateUrl: './navbar.component.html',
-    styleUrls: ['./navbar.component.css'],
-	imports: [
-		RouterModule
-	],
+	selector: 'app-navbar',
+	templateUrl: './navbar.component.html',
+	styleUrls: ['./navbar.component.css'],
+	imports: [RouterModule],
 })
-export class NavbarComponent implements OnInit, OnDestroy {
-	public color: string = 'transparent';
-	public border: string = 'none';
+export class NavbarComponent {
+	public readonly rainSettings = inject(RainSettingsService);
+	public readonly scrolled = signal(false);
 
-	private _scrollHandler: (() => void) | undefined;
+	private readonly _destroyRef = inject(DestroyRef);
 
-	ngOnInit(): void {
-		const navbar = document.getElementsByTagName('nav')[0];
-
-		this._scrollHandler = () => {
-			if (window.scrollY > 10) {
-				navbar.classList.add('scrolled');
-			} else {
-				navbar.classList.remove('scrolled');
-			}
+	constructor() {
+		const onScroll = () => {
+			this.scrolled.set(window.scrollY > 12);
 		};
 
-		window.addEventListener(SCROLL_EVENT_KEY, this._scrollHandler);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		onScroll();
+
+		this._destroyRef.onDestroy(() => {
+			window.removeEventListener('scroll', onScroll);
+		});
 	}
 
-	public scrollToTop(): void {
-		window.scrollTo({ top: 0 });
-	}
-
-	ngOnDestroy(): void {
-		if (this._scrollHandler) {
-			window.removeEventListener(SCROLL_EVENT_KEY, this._scrollHandler);
-		}
+	public rainLabel(): string {
+		const mode = this.rainSettings.mode();
+		if (mode === 'storm') return 'STORM';
+		if (mode === 'drizzle') return 'RAIN';
+		return 'DRY';
 	}
 }

@@ -3,14 +3,37 @@ import { ProjectIdEnum } from "./enums/projects.enum";
 import { SkillEnum } from "./enums/skills.enum";
 import Link from "./link.model";
 
-export default interface Project {
-	id: ProjectIdEnum,
-	
-	title: string,
-	description: string,
-	links?: Link[],
-	images?: string[],
-	skills: SkillEnum[],
+export interface ArchitectureNode {
+	layer: string;
+	tech: string;
+	detail: string;
+}
 
-	relevantExperience?: ExperienceIdEnum, // populated in data file
+export type ProjectCategory =
+	| 'Production'
+	| 'Enterprise'
+	| 'Open Source'
+	| 'Client Work'
+	| 'Academic';
+
+export default interface Project {
+	id: ProjectIdEnum;
+	slug: string;
+
+	title: string;
+	tagline: string;
+	description: string;
+	overview?: string;
+	highlights: string[];
+	architecture?: ArchitectureNode[];
+	year: string;
+	role: string;
+	category: ProjectCategory;
+	featured?: boolean;
+
+	links?: Link[];
+	images?: string[];
+	skills: SkillEnum[];
+
+	relevantExperience?: ExperienceIdEnum;
 }

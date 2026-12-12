@@ -1,15 +1,211 @@
 <div class="page">
+	<header class="page-header">
+		<span class="page-header__eyebrow">// PROJECT_ARCHIVE // {{ filteredProjects().length }} OF {{ allProjects.length }} VISIBLE</span>
+		<div class="page-header__title-row">
+			<h1>Projects</h1>
+			<a href="https://github.com/lavaskin" target="_blank" rel="noopener" class="btn">
+				<i class="fab fa-github" aria-hidden="true"></i>
+				<span>GITHUB.COM/LAVASKIN</span>
+			</a>
+		</div>
+		<p class="page-header__subtitle">
+			Filter by experience rail or combine skills in the matrix below. Click any project to open its full
+			architecture &amp; engineering dossier.
+		</p>
+	</header>
 
-	<h1>
-		<span>Projects</span>
-		<a href="https://github.com/lavaskin" target="_blank"><i class="fab fa-github"></i></a>
-	</h1>
+	<!-- Visual Filter Command Console -->
+	<section class="container filter-console" data-rain-collider aria-label="Project filters">
+		<!-- Experience Circuit Rail -->
+		<div class="filter-block">
+			<div class="filter-block__head">
+				<span class="pixel-tag"><i class="fas fa-diagram-project" aria-hidden="true"></i> 01 // FILTER_BY_EXPERIENCE</span>
+				@if (selectedExperienceObj(); as expObj) {
+					<span class="mono-meta exp-active-note">
+						Showing work tied to <strong>{{ expObj.place }}</strong> ({{ expObj.start }} – {{ expObj.end }})
+					</span>
+				}
+			</div>
 
+			<div class="exp-rail" role="tablist" aria-label="Filter projects by experience">
+				<button
+					type="button"
+					class="exp-node"
+					[class.exp-node--active]="selectedExperience() === null"
+					(click)="selectExperience(null)">
+					<span class="exp-node__led" aria-hidden="true"></span>
+					<span class="exp-node__label">ALL ROLES</span>
+					<span class="exp-node__count">{{ filteredProjects().length }}</span>
+				</button>
 
-	@for (p of projects; track p) {
-		<app-project
-			[project]="p"
-			[highlighted]="highlightedProject === p.id" />
+				@for (exp of experiences; track exp.id) {
+					<button
+						type="button"
+						class="exp-node"
+						[class.exp-node--active]="selectedExperience() === exp.id"
+						[class.exp-node--empty]="getExperienceCount(exp.id) === 0"
+						(click)="selectExperience(exp.id)">
+						<span class="exp-node__led" aria-hidden="true"></span>
+						<span class="exp-node__label">{{ exp.shortName }}</span>
+						<span class="exp-node__count">{{ getExperienceCount(exp.id) }}</span>
+					</button>
+				}
+			</div>
+		</div>
+
+		<!-- Search, Match Mode & View Controls -->
+		<div class="filter-toolbar">
+			<div class="search-box">
+				<i class="fas fa-search" aria-hidden="true"></i>
+				<input
+					type="text"
+					[value]="searchQuery()"
+					(input)="onSearchInput($event)"
+					placeholder="Search projects, frameworks, keywords..."
+					aria-label="Search projects" />
+				@if (searchQuery()) {
+					<button type="button" class="search-clear" (click)="clearSearch()" aria-label="Clear search">
+						<i class="fas fa-times" aria-hidden="true"></i>
+					</button>
+				}
+			</div>
+
+			<div class="toolbar-actions">
+				<div class="segmented" role="group" aria-label="Skill match logic">
+					<button
+						type="button"
+						class="seg-btn"
+						[class.seg-btn--active]="matchMode() === 'any'"
+						(click)="setMatchMode('any')"
+						title="Match projects containing ANY selected skill">
+						OR
+					</button>
+					<button
+						type="button"
+						class="seg-btn"
+						[class.seg-btn--active]="matchMode() === 'all'"
+						(click)="setMatchMode('all')"
+						title="Match projects containing ALL selected skills">
+						AND
+					</button>
+				</div>
+
+				<div class="segmented" role="group" aria-label="Layout view mode">
+					<button
+						type="button"
+						class="seg-btn"
+						[class.seg-btn--active]="viewMode() === 'grid'"
+						(click)="viewMode.set('grid')"
+						aria-label="Grid view"
+						title="Grid view">
+						<i class="fas fa-th-large" aria-hidden="true"></i>
+					</button>
+					<button
+						type="button"
+						class="seg-btn"
+						[class.seg-btn--active]="viewMode() === 'list'"
+						(click)="viewMode.set('list')"
+						aria-label="List view"
+						title="List view">
+						<i class="fas fa-bars" aria-hidden="true"></i>
+					</button>
+				</div>
+
+				<button
+					type="button"
+					class="btn btn--ghost matrix-toggle"
+					(click)="showSkillMatrix.set(!showSkillMatrix())">
+					<i class="fas" [class.fa-chevron-up]="showSkillMatrix()" [class.fa-chevron-down]="!showSkillMatrix()" aria-hidden="true"></i>
+					<span>SKILLS {{ activeSkillCount() > 0 ? '(' + activeSkillCount() + ')' : '' }}</span>
+				</button>
+			</div>
+		</div>
+
+		<!-- Categorized Visual Skill Matrix -->
+		@if (showSkillMatrix()) {
+			<div class="skill-matrix">
+				@for (group of skillGroups; track group.category) {
+					<div class="skill-group">
+						<span class="skill-group__title">{{ group.category }}</span>
+						<div class="skill-group__items">
+							@for (skill of group.skills; track skill) {
+								<button
+									type="button"
+									class="skill-pill"
+									[class.skill-pill--active]="isSkillSelected(skill)"
+									[class.skill-pill--dim]="getSkillCount(skill) === 0 && !isSkillSelected(skill)"
+									(click)="toggleSkill(skill)"
+									[attr.aria-pressed]="isSkillSelected(skill)">
+									<span class="skill-pill__name">{{ skill }}</span>
+									<span class="skill-pill__count">{{ getSkillCount(skill) }}</span>
+								</button>
+							}
+						</div>
+					</div>
+				}
+			</div>
+		}
+
+		<!-- Active Filter Summary Bar -->
+		@if (hasActiveFilters()) {
+			<div class="active-bar">
+				<div class="active-bar__tags">
+					<span class="mono-meta">ACTIVE:</span>
+					@if (selectedExperienceObj(); as expObj) {
+						<button type="button" class="active-token" (click)="selectExperience(null)">
+							<span>ROLE: {{ expObj.shortName }}</span>
+							<i class="fas fa-times" aria-hidden="true"></i>
+						</button>
+					}
+					@for (skill of selectedSkillsArray(); track skill) {
+						<button type="button" class="active-token" (click)="toggleSkill(skill)">
+							<span>{{ skill }}</span>
+							<i class="fas fa-times" aria-hidden="true"></i>
+						</button>
+					}
+					@if (searchQuery().trim()) {
+						<button type="button" class="active-token" (click)="clearSearch()">
+							<span>"{{ searchQuery().trim() }}"</span>
+							<i class="fas fa-times" aria-hidden="true"></i>
+						</button>
+					}
+				</div>
+
+				<button type="button" class="btn btn--ghost reset-btn" (click)="clearAllFilters()">
+					<i class="fas fa-rotate-left" aria-hidden="true"></i>
+					<span>RESET ALL</span>
+				</button>
+			</div>
+		}
+	</section>
+
+	<!-- Results Grid / List -->
+	@if (filteredProjects().length > 0) {
+		<section
+			class="projects-feed"
+			[class.projects-feed--grid]="viewMode() === 'grid'"
+			[class.projects-feed--list]="viewMode() === 'list'">
+			@for (p of filteredProjects(); track p.id) {
+				<app-project
+					[project]="p"
+					[activeSkills]="selectedSkills()"
+					[compact]="viewMode() === 'grid'"
+					(skillClick)="toggleSkill($event)"
+					(experienceClick)="selectExperience($event)">
+				</app-project>
+			}
+		</section>
+	} @else {
+		<section class="container empty-state" data-rain-collider>
+			<i class="fas fa-satellite-dish empty-state__icon" aria-hidden="true"></i>
+			<h2>NO MATCHING PROJECTS</h2>
+			<p class="mono-meta">
+				No projects match that exact combination of experience and skills. Try switching match mode to OR or resetting filters.
+			</p>
+			<button type="button" class="btn btn--primary" (click)="clearAllFilters()">
+				<i class="fas fa-rotate-left" aria-hidden="true"></i>
+				<span>CLEAR FILTERS</span>
+			</button>
+		</section>
 	}
-
 </div>

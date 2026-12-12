@@ -1,41 +1,46 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import Link from '../../models/link.model';
 
 @Component({
-    selector: 'app-title-card',
-    templateUrl: './title-card.component.html',
-    styleUrls: ['./title-card.component.css'],
+	selector: 'app-title-card',
+	templateUrl: './title-card.component.html',
+	styleUrls: ['./title-card.component.css'],
 })
 export class TitleCardComponent {
-	public links: Link[] = [
+	public readonly crtFilter = signal(true);
+
+	public readonly links: Link[] = [
 		{
 			href: 'https://github.com/lavaskin',
-			title: 'github',
-			icon: 'fab fa-github'
+			title: 'GitHub',
+			icon: 'fab fa-github',
 		},
 		{
 			href: 'https://linkedin.com/in/eggersja',
-			title: 'linkedin',
-			icon: 'fab fa-linkedin'
+			title: 'LinkedIn',
+			icon: 'fab fa-linkedin',
 		},
 		{
 			href: 'assets/resume.pdf',
-			title: 'resume',
-			icon: 'fas fa-file-pdf'
+			title: 'Resume',
+			icon: 'fas fa-file-pdf',
 		},
-		
 	];
-	
-	public contacts: Link[] = [
+
+	public readonly contacts: Link[] = [
 		{
 			href: 'mailto:me@jacksoneggers.com',
-			title: 'email',
-			icon: 'fas fa-envelope'
+			title: 'Email',
+			icon: 'fas fa-envelope',
 		},
 		{
 			href: 'tel:5412502958',
-			title: 'phone',
-			icon: 'fas fa-phone'
-		}
+			title: 'Phone',
+			icon: 'fas fa-phone',
+		},
 	];
+
+	public toggleFilter(): void {
+		this.crtFilter.update((v) => !v);
+	}
 }

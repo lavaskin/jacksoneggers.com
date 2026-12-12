@@ -1,31 +1,72 @@
-<section class="container head">
-
-	<img class="head__img__desktop" src="assets/pictures/header_profile.webp" alt="Header Image">
-
-	<div class="head__right">
-		<div class="head__right__info">
-			<h1>Jackson Eggers</h1>
-			<img class="head__img__mobile" src="assets/pictures/header_landscape.webp" alt="Header Image">
-			<h2>Full-Stack Software Engineer</h2>
-
-			<p><i class="fas fa-location-dot"></i> San Antonio, TX</p>
+<section class="container hero" data-rain-collider>
+	<div class="hero__portrait-wrap">
+		<div class="portrait-frame" [class.portrait-frame--crt]="crtFilter()">
+			<img
+				class="portrait-img portrait-img--desktop"
+				src="assets/pictures/header_profile.webp"
+				alt="Portrait photo of Jackson Eggers" />
+			<img
+				class="portrait-img portrait-img--mobile"
+				src="assets/pictures/header_landscape.webp"
+				alt="Landscape photo of Jackson Eggers" />
+			<div class="portrait-overlay" aria-hidden="true"></div>
 		</div>
 
-		<div class="head__right__links">
-			@for (l of links; track l) {
-				<a [href]="l.href" tabindex="0" target="_blank">@if (l.icon) {
-					<i [class]="l.icon"></i>
-				} {{ l.title }}</a>
+		<button
+			type="button"
+			class="portrait-toggle"
+			(click)="toggleFilter()"
+			title="Toggle crimson CRT portrait filter">
+			<span>{{ crtFilter() ? 'FILTER: CRT_RED' : 'FILTER: RAW' }}</span>
+		</button>
+	</div>
+
+	<div class="hero__content">
+		<div class="hero__eyebrow">
+			<span class="status-dot" aria-hidden="true"></span>
+			<span>SAN ANTONIO, TX // APPLICATION DEVELOPER &#64; OFFICE ALLY</span>
+		</div>
+
+		<h1 class="hero__name">
+			JACKSON EGGERS<span class="cursor" aria-hidden="true">_</span>
+		</h1>
+
+		<p class="hero__role">Full-Stack Software Engineer &amp; Solo Builder</p>
+
+		<p class="hero__summary">
+			Building high-volume healthcare clearinghouse apps by day, and self-hosted Angular / .NET platforms,
+			FFXIV plugins, and FFmpeg developer tools by night.
+		</p>
+
+		<div class="hero__stack">
+			<span>ANGULAR</span>
+			<span class="sep">/</span>
+			<span>.NET &amp; C#</span>
+			<span class="sep">/</span>
+			<span>SQL</span>
+			<span class="sep">/</span>
+			<span>TYPESCRIPT</span>
+			<span class="sep">/</span>
+			<span>KUBERNETES</span>
+		</div>
+
+		<div class="hero__actions">
+			@for (l of links; track l.href) {
+				<a [href]="l.href" target="_blank" rel="noopener" class="btn btn--primary">
+					@if (l.icon) {
+						<i [class]="l.icon" aria-hidden="true"></i>
+					}
+					<span>{{ l.title }}</span>
+				</a>
 			}
-		</div>
-
-		<div class="head__right__contact">
-			@for (l of contacts; track l) {
-				<a [href]="l.href" tabindex="0">@if (l.icon) {
-					<i [class]="l.icon"></i>
-				} {{ l.title }}</a>
+			@for (c of contacts; track c.href) {
+				<a [href]="c.href" class="btn">
+					@if (c.icon) {
+						<i [class]="c.icon" aria-hidden="true"></i>
+					}
+					<span>{{ c.title }}</span>
+				</a>
 			}
 		</div>
 	</div>
-
 </section>

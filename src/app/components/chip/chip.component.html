@@ -1,9 +1,9 @@
-<div class="chip" [style.background-color]="color">
-
-	@if (iconClasses) {
-		<i [class]="iconClasses"></i>
+<span
+	class="chip"
+	[class.chip--active]="active()"
+	[class.chip--interactive]="interactive()">
+	@if (iconClasses()) {
+		<i [class]="iconClasses()" aria-hidden="true"></i>
 	}
-
-	<p>{{ text }}</p>
-
-</div>
+	<span>{{ text() }}</span>
+</span>

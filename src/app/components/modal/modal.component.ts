@@ -1,30 +1,33 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, input, output, ViewChild, ElementRef, HostListener } from '@angular/core';
 
 @Component({
-    selector: 'app-modal',
-    templateUrl: './modal.component.html',
-    styleUrls: ['./modal.component.css'],
+	selector: 'app-modal',
+	templateUrl: './modal.component.html',
+	styleUrls: ['./modal.component.css'],
 })
 export class ModalComponent {
-	@Input() public show!: boolean;
-	@Output() public showChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+	public show = input(false);
+	public showChange = output<boolean>();
 
-	@Input() private allowBackgroundClose: boolean = true;
-	@Input() public title: string = '';
+	public allowBackgroundClose = input(true);
+	public title = input('');
 
-	@ViewChild('background') public background!: ElementRef;
+	@ViewChild('background') public background?: ElementRef<HTMLElement>;
+
+	@HostListener('window:keydown.escape')
+	public onEscape(): void {
+		if (this.show()) {
+			this.close();
+		}
+	}
 
 	public close(event?: MouseEvent): void {
-		// Determine if the click was outside the dialog
 		if (event !== undefined) {
-			// Only close if target was background
-			if (event?.target === this.background.nativeElement && this.allowBackgroundClose) {
-				this.show = false;
+			if (event.target === this.background?.nativeElement && this.allowBackgroundClose()) {
+				this.showChange.emit(false);
 			}
 		} else {
-			this.show = false;
+			this.showChange.emit(false);
 		}
-
-		this.showChange.emit(this.show);
 	}
 }
